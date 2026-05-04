@@ -3443,3 +3443,1275 @@ function polishPostQ1Questions(): void {
 }
 
 polishPostQ1Questions();
+
+function softText(
+  id: string,
+  content: string,
+  overrides: Partial<MemoirQuestionNode> = {}
+): MemoirQuestionNode {
+  return textNode(id, content, {
+    inputKind: 'short',
+    maxLength: 120,
+    required: false,
+    canSkip: true,
+    placeholder: '可以留空。想起来一点，就写一点。',
+    ...overrides,
+  });
+}
+
+function softSingle(
+  id: string,
+  content: string,
+  options: MemoirQuestionOption[],
+  overrides: Partial<MemoirQuestionNode> = {}
+): MemoirQuestionNode {
+  return singleNode(id, content, options, {
+    required: false,
+    canSkip: true,
+    ...overrides,
+  });
+}
+
+function softMulti(
+  id: string,
+  content: string,
+  options: MemoirQuestionOption[],
+  overrides: Partial<MemoirQuestionNode> = {}
+): MemoirQuestionNode {
+  return multiNode(id, content, options, {
+    required: false,
+    canSkip: true,
+    ...overrides,
+  });
+}
+
+function createQuestionnaireExperienceQuestions(): MemoirRootQuestion[] {
+  const rootBase = {
+    required: false,
+    canSkip: true,
+  };
+
+  return [
+    {
+      ...rootBase,
+      id: 't2',
+      title: '出生和家乡',
+      description: '把出生地、成长地、心里的家乡，以及小时候照看您的人放出来。',
+      icon: '乡',
+      phase: 'opening',
+      content: '我们从来处慢慢说。出生的地方、长大的地方，和心里认定的家乡，哪一种更像您的情况？',
+      hint: '先点一个最贴近的就好。后面会轻轻问到小时候谁照看您，不想细说也没关系。',
+      answerMode: 'single',
+      branchDepthLimits: { same_place: 5, different_place: 6, moved_often: 4 },
+      options: [
+        option('same_place', '出生地和家乡差不多是一个地方', seq(
+          softText('t2_same_place_name', '这个地方，您平时最习惯怎么叫它？', { maxLength: 60 }),
+          softMulti('t2_same_place_first_image', '一提到那里，哪些画面最先冒出来？', [
+            option('home', '老屋、院子、灶台'),
+            option('fields', '田地、山水、路'),
+            option('street', '街坊、集市、邻里'),
+            option('food_language', '饭菜、口音、习惯'),
+            option('craft_work', '手艺、活计、作坊'),
+            option('people', '几个忘不了的人'),
+            option('not_sure', '一时说不上来'),
+          ]),
+          softSingle('t2_same_place_caregiver', '小时候常把您带在身边、照看您的人，主要是哪一头？', [
+            option('parents', '父母为主'),
+            option('grandparents', '祖辈为主'),
+            option('relatives_neighbors', '亲戚或邻里帮得多'),
+            option('siblings', '兄姐也管得多'),
+            option('mixed', '几个人一起照看'),
+            option('not_clear', '记不太清了'),
+          ]),
+          softMulti('t2_same_place_caregiver_impression', '想到这些照看您的人，哪些印象更贴近？', otherRelativeImpressionOptions),
+          softText('t2_same_place_one_scene', '如果只留一个小画面，小时候他们是怎么照看、提醒或管着您的？')
+        )),
+        option('different_place', '出生地和后来长大的地方不太一样', seq(
+          softText('t2_birth_place_name', '出生的地方，您愿意怎么称呼它？', { maxLength: 60 }),
+          softText('t2_grow_place_name', '后来真正长起来、最有家乡感的地方，又是哪里？', { maxLength: 60 }),
+          softSingle('t2_different_place_reason', '这两个地方不一样，大概是因为什么？', [
+            option('family_move', '家里搬迁或投亲'),
+            option('parents_work', '父母工作或谋生安排'),
+            option('study_growth', '读书、学本事或成长安排'),
+            option('era', '时代和环境带着走'),
+            option('not_clear', '记不太清具体原因'),
+          ]),
+          softMulti('t2_different_place_belonging', '说到“像家”的感觉，更多落在哪些地方？', [
+            option('birth_place', '出生地有根'),
+            option('grow_place', '长大的地方更亲'),
+            option('people', '哪里有人，哪里像家'),
+            option('food_language', '口音饭菜习惯最像家'),
+            option('both', '两个地方都算'),
+          ]),
+          softSingle('t2_different_place_caregiver', '那段变化里，谁最让您觉得有人托着您？', [
+            option('father', '父亲'),
+            option('mother', '母亲'),
+            option('grandparents', '祖辈'),
+            option('relatives_neighbors', '亲戚或熟人'),
+            option('self', '更多是自己慢慢适应'),
+          ]),
+          softText('t2_different_place_scene', '如果只留一个画面，您更想留离开、到达，还是慢慢适应的某一天？')
+        )),
+        option('moved_often', '搬过多次，或者一时说不清哪里最算家乡', seq(
+          softMulti('t2_moved_often_places', '不急着定“家乡”。您记得比较深的地方有哪些？', [
+            option('birth', '出生的地方'),
+            option('childhood', '童年住过的地方'),
+            option('school', '读书或学本事的地方'),
+            option('work', '后来工作谋生的地方'),
+            option('family', '成家后住过的地方'),
+          ]),
+          softSingle('t2_moved_often_anchor', '这些地方里，哪一种最像“把您养大”的力量？', [
+            option('people', '人'),
+            option('work', '做事和谋生'),
+            option('hardship', '吃过的苦'),
+            option('custom', '口音、饭菜、习惯'),
+            option('not_sure', '现在还说不上来'),
+          ]),
+          softText('t2_moved_often_one_place', '您愿意先挑一个最有画面的地方，说一点点吗？'),
+          softText('t2_moved_often_caregiver', '在那个地方，谁最常照看、提醒或管着您？', { maxLength: 80 })
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't3',
+      title: '回乡和定居变化',
+      description: '看看这些年，您和家乡之间还连着怎样的线。',
+      icon: '归',
+      phase: 'opening',
+      content: '后来这些年，您和家乡之间的关系，更像下面哪一种？',
+      hint: '这题只是帮回忆录接上“留下、离开、回望”这条线。先选一项就好。',
+      answerMode: 'single',
+      branchDepthLimits: { left_and_returned: 5, always_local: 4, settled_elsewhere: 5 },
+      options: [
+        option('left_and_returned', '离开过，后来又回去过或常常惦记', seq(
+          softSingle('t3_left_reason', '当年离开，主要是被哪件事带出去的？', [
+            option('study', '读书学本事'),
+            option('work', '工作谋生'),
+            option('marriage_family', '成家或亲人安排'),
+            option('era', '时代和环境变化'),
+            option('chance', '机缘巧合'),
+          ]),
+          softMulti('t3_return_feeling', '后来再回去，最明显的感觉是什么？', [
+            option('familiar', '还是熟悉'),
+            option('changed', '变化太大'),
+            option('people_gone', '一些人不在了'),
+            option('self_changed', '自己也变了'),
+            option('mixed', '又亲又生'),
+          ]),
+          softText('t3_return_scene', '有没有一次回去的画面，让您一下子感觉“我又回来了”？'),
+          softText('t3_return_meaning', '现在看，那片地方对您更像根、牵挂，还是一段已经走过的路？')
+        )),
+        option('always_local', '一直在本地，没真正离开太久', seq(
+          softSingle('t3_local_position', '一直在本地这些年，您更像哪一种人？', [
+            option('witness', '看着地方变化的人'),
+            option('participant', '亲自参与变化的人'),
+            option('caretaker', '守着家和人的人'),
+            option('endurer', '被日子带着往前的人'),
+          ]),
+          softMulti('t3_local_change', '这些年本地变化最明显的是哪些？', [
+            option('houses_roads', '房子和路'),
+            option('people', '人情来往'),
+            option('work', '谋生方式'),
+            option('custom', '习惯和规矩'),
+            option('young_people', '年轻人去留'),
+          ]),
+          softText('t3_local_one_change', '如果只挑一处变化记下来，哪一处最能代表这些年？'),
+          softText('t3_local_self', '地方变了这么多，您觉得自己哪一点一直没变？')
+        )),
+        option('settled_elsewhere', '后来长期在外地安顿下来', seq(
+          softText('t3_elsewhere_place', '后来主要安顿下来的地方，您怎么称呼它？', { maxLength: 60 }),
+          softSingle('t3_elsewhere_start', '最初在外地站住脚，主要靠什么？', [
+            option('work', '工作谋生'),
+            option('family', '家人一起撑'),
+            option('friends', '朋友熟人帮忙'),
+            option('skill', '手艺或本事'),
+            option('endure', '自己慢慢熬出来'),
+          ]),
+          softMulti('t3_elsewhere_missing', '离家久了，最容易想起老家的什么？', [
+            option('people', '人'),
+            option('food', '饭菜味道'),
+            option('language', '口音和说话方式'),
+            option('scene', '山水街巷'),
+            option('festival', '年节规矩'),
+          ]),
+          softText('t3_elsewhere_scene', '有没有一刻让您觉得：我真的在外地安顿下来了？'),
+          softText('t3_elsewhere_now', '现在回头看，老家和外地这两头，分别给了您什么？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't4',
+      title: '现在住哪里、在做什么',
+      description: '从眼前生活进入，让故事有一个现在的落脚点。',
+      icon: '今',
+      phase: 'opening',
+      content: '我们先落到眼前。您现在住在哪里、日子主要放在哪些事上？',
+      hint: '先从现在说，会比较稳。选一个最贴近的状态就行。',
+      answerMode: 'single',
+      branchDepthLimits: { retired: 6, still_working: 6, family_care: 5, social_learning: 5, mixed: 6 },
+      options: [
+        option('retired', '已经退休，日子比以前松一些', seq(
+          softText('t4_retired_place', '您现在主要住在哪里？简单记一下就好。', { maxLength: 60 }),
+          softMulti('t4_retired_day', '平常一天里，哪些事情占得比较多？', [
+            option('exercise', '锻炼走动'),
+            option('friends', '和老朋友来往'),
+            option('hobbies', '自己的爱好'),
+            option('family', '照顾家里'),
+            option('quiet', '安安静静过日子'),
+            option('familiar_work', '偶尔还做点熟悉的事'),
+          ]),
+          softSingle('t4_retired_feeling', '退休后，您更像是哪一种心情？', [
+            option('resting', '终于能歇一歇'),
+            option('empty', '一开始有点空'),
+            option('still_useful', '还想继续发挥点作用'),
+            option('new_stage', '像另一段新日子'),
+          ]),
+          softText('t4_retired_scene', '现在的日子里，有没有一个小场景最能代表您眼下的状态？'),
+          softText('t4_retired_wish', '后面写到今天的您时，您希望别人先看到您的哪一面？')
+        )),
+        option('still_working', '还在工作、赚钱，或做熟悉的事', seq(
+          softText('t4_working_what', '您现在还在做的这件事，怎么称呼最准确？', { maxLength: 80 }),
+          softSingle('t4_working_way', '现在做这件事，更接近哪种节奏？', [
+            option('regular', '比较固定'),
+            option('flexible', '看情况做'),
+            option('self_run', '自己安排张罗'),
+            option('helping', '帮别人或帮家里'),
+          ]),
+          softMulti('t4_working_difference', '和年轻时相比，最不一样的是哪些？', [
+            option('body', '体力不同了'),
+            option('mind', '心态不同了'),
+            option('market', '环境不同了'),
+            option('skill', '手上更熟了'),
+            option('people', '接触的人不同了'),
+          ]),
+          softText('t4_working_reason', '是什么让您到现在还愿意继续做？'),
+          softText('t4_working_scene', '有没有一个最近的小事，能说明您现在还在怎样做事？')
+        )),
+        option('family_care', '主要在带孙辈、照顾家里', seq(
+          softSingle('t4_family_care_role', '现在家里最常需要您照应的是哪一头？', [
+            option('grandchildren', '孙辈/晚辈'),
+            option('partner', '伴侣'),
+            option('children', '子女家里'),
+            option('household', '家务和日常安排'),
+            option('mixed', '几头都要顾'),
+          ]),
+          softMulti('t4_family_care_feeling', '这份照顾里，哪些感受更贴近您？', [
+            option('warm', '有温暖'),
+            option('tired', '也会累'),
+            option('needed', '觉得自己被需要'),
+            option('limited', '自己的时间少了'),
+            option('natural', '家里人就该互相照应'),
+          ]),
+          softText('t4_family_care_day', '平常照顾家里的一天，大概从哪件事开始？'),
+          softText('t4_family_care_value', '这份家里的责任，最不容易也最值得的是什么？')
+        )),
+        option('social_learning', '在参加活动、学习、旅行，或做社会服务', seq(
+          softMulti('t4_social_kinds', '这些年让您愿意走出去的事情主要有哪些？', [
+            option('activity', '社区或朋友活动'),
+            option('learning', '学习新东西'),
+            option('travel', '走走看看'),
+            option('service', '帮别人、做服务'),
+            option('interest', '信念、兴趣或爱好'),
+          ]),
+          softSingle('t4_social_start', '最初是谁或什么事，把您带进这些活动里的？', [
+            option('self', '自己想试试'),
+            option('friends', '朋友带着'),
+            option('family', '家人鼓励'),
+            option('retired', '退休后自然开始'),
+            option('chance', '偶然碰上'),
+          ]),
+          softText('t4_social_gain', '做这些事以后，您觉得自己哪一点被重新打开了？'),
+          softText('t4_social_scene', '有没有一次活动、学习或出门的经历，让您现在还记得？')
+        )),
+        option('mixed', '几种都有，很难只归到一类', seq(
+          softMulti('t4_mixed_parts', '如果拆开看，您现在的日子由哪些部分拼在一起？', [
+            option('work', '做事/赚钱'),
+            option('family', '顾家/带孩子'),
+            option('social', '活动/学习'),
+            option('health', '养身体'),
+            option('quiet', '给自己留点清静'),
+          ]),
+          softSingle('t4_mixed_center', '这些里面，哪一块最像现在生活的中心？', [
+            option('family', '家里'),
+            option('self', '自己身体和心情'),
+            option('work', '还在做的事'),
+            option('balance', '几头平衡'),
+          ]),
+          softText('t4_mixed_day', '如果用普通的一天来写现在的您，这一天会从哪里开始？'),
+          softText('t4_mixed_self', '现在这个阶段的您，和年轻时最大的不同是什么？'),
+          softText('t4_mixed_later_link', '后面聊一生经历时，您希望我记住现在的您是哪种状态？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't5',
+      title: '谁影响人生方向',
+      description: '从影响过您的人开始，慢慢接到后来的人生方向。',
+      icon: '引',
+      phase: 'opening',
+      content: '回头想想，谁或哪类人，对您后来的人生方向影响最深？',
+      hint: '不一定是大人物。有时是一句提醒、一次安排，或者一段相处。',
+      answerMode: 'single',
+      branchDepthLimits: { family: 6, teacher: 5, friend: 5, many_factors: 5 },
+      options: [
+        option('family', '父母、家人或长辈影响最大', seq(
+          softSingle('t5_family_who', '家里人里面，您最先想到谁？', [
+            option('father', '父亲'),
+            option('mother', '母亲'),
+            option('grandparents', '祖辈'),
+            option('siblings_relatives', '兄姐或亲戚'),
+            option('whole_family', '不是一个人，是整个家'),
+          ]),
+          softMulti('t5_family_influence_kind', '这份影响更像哪几种？', [
+            option('character', '做人做事'),
+            option('work', '后来做什么'),
+            option('where', '去哪里、留哪里'),
+            option('skill', '学本事、进门路'),
+            option('responsibility', '承担责任'),
+          ]),
+          softText('t5_family_one_sentence', '他/她有没有一句话、一个做法，您到现在还记得？'),
+          softText('t5_family_turning', '后来哪一步最能说明：这份影响真的改变了您？'),
+          softText('t5_family_now', '现在回头看，您更感激这份影响，还是也有一点复杂？')
+        )),
+        option('teacher', '老师、师傅、前辈或同学影响很大', seq(
+          softText('t5_teacher_name', '这位老师、师傅或前辈，您想怎么称呼他/她？', { maxLength: 80 }),
+          softSingle('t5_teacher_kind', '他/她主要是在什么地方影响了您？', [
+            option('study', '读书学习'),
+            option('skill', '手艺和本事'),
+            option('vision', '眼界和想法'),
+            option('discipline', '规矩和要求'),
+            option('confidence', '给了信心'),
+          ]),
+          softText('t5_teacher_scene', '有没有一个小场景，最能说明他/她当时怎么带您、点您或要求您？'),
+          softText('t5_teacher_after', '后来您身上哪一点，最像是从他/她那里留下来的？')
+        )),
+        option('friend', '朋友、熟人、伴侣或路上遇到的人推了一把', seq(
+          softSingle('t5_friend_type', '这类人更接近哪一种关系？', [
+            option('friend', '朋友熟人'),
+            option('partner', '伴侣'),
+            option('colleague', '同事搭档'),
+            option('client', '主顾客户'),
+            option('chance_person', '偶然遇到的人'),
+          ]),
+          softMulti('t5_friend_push', '他/她对您的推动，更像哪几种？', [
+            option('job', '带来机会'),
+            option('place', '带到新的地方'),
+            option('mind', '改变想法'),
+            option('support', '困难时撑了一把'),
+            option('mirror', '让您看清自己'),
+          ]),
+          softText('t5_friend_moment', '如果只讲一个最典型的时刻，您会讲哪一个？'),
+          softText('t5_friend_after', '这次相遇以后，您的路有什么变化？')
+        )),
+        option('many_factors', '不是一个人，是很多事推着走', seq(
+          softMulti('t5_many_sources', '这些推动里，主要有哪些？', [
+            option('family', '家里责任'),
+            option('money', '经济压力'),
+            option('era', '时代环境'),
+            option('people', '身边遇到的人'),
+            option('personality', '自己的性格'),
+          ]),
+          softSingle('t5_many_key_stage', '如果挑一个阶段，哪一阵子最明显地把您往今天带过来？', [
+            option('childhood', '小时候'),
+            option('youth', '年轻起步时'),
+            option('middle', '中年承担时'),
+            option('later', '年纪渐长以后'),
+            option('all_along', '一路都是这样'),
+          ]),
+          softText('t5_many_one_scene', '那一阵子里，有没有一个场景最能说明“人是被日子带着走的”？'),
+          softText('t5_many_today', '现在回头看，您觉得自己是被推着走，还是也走出了自己的主意？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't6',
+      title: '第一次真正开始走这条路',
+      description: '找到真正走上人生主线的起点。',
+      icon: '起',
+      phase: 'journey',
+      content: '如果说真正开始走上一条自己的路，您最先想到的是哪一种起点？',
+      hint: '先选起点，不急着讲成长篇。后面我会用小问题陪您把人、事、场景慢慢带出来。',
+      answerMode: 'single',
+      branchDepthLimits: { career_start: 6, business_start: 5, craft_start: 6, pushed_start: 5 },
+      options: [
+        option('career_start', '从一份工作、岗位或职业起点开始', seq(
+          softText('t6_career_first_job', '那份最早把您带上路的工作，怎么称呼最合适？', { maxLength: 80 }),
+          softSingle('t6_career_entry_way', '最初是怎么进去的？', [
+            option('assigned', '分配或安排'),
+            option('introduced', '有人介绍'),
+            option('self_find', '自己找来的'),
+            option('exam', '考试或选拔'),
+            option('mixed', '几条路凑在一起'),
+          ]),
+          softMulti('t6_career_first_feeling', '刚开始时，最明显的感受有哪些？', [
+            option('fresh', '新鲜'),
+            option('nervous', '紧张'),
+            option('hard', '很吃力'),
+            option('hopeful', '有盼头'),
+            option('no_choice', '没太多选择'),
+          ]),
+          softText('t6_career_first_scene', '有没有第一天、第一次做成，或第一次出错的画面，让您一直记得？'),
+          softText('t6_career_learned', '那段起步最先教会您的，不是技术的话，会是什么？')
+        )),
+        option('business_start', '从做买卖、务农、谋生开始', seq(
+          softText('t6_business_kind', '那时候主要靠什么谋生？', { maxLength: 80 }),
+          softSingle('t6_business_reason', '最初做这件事，主要是为什么？', [
+            option('feed_family', '先顾家吃饭'),
+            option('learn_skill', '一边学一边做'),
+            option('follow_family', '跟着家里一起做'),
+            option('chance', '碰巧赶上了'),
+            option('survive', '日子逼着往前走'),
+          ]),
+          softMulti('t6_business_hard_parts', '刚开始最难的是哪些？', [
+            option('money', '本钱和收入'),
+            option('people', '和人打交道'),
+            option('body', '体力辛苦'),
+            option('skill', '手上不熟'),
+            option('uncertain', '不稳定'),
+          ]),
+          softText('t6_business_day', '那时候普通的一天，大概是怎么从早忙到晚的？'),
+          softText('t6_business_stand', '后来从哪一刻开始，您觉得这条谋生路算是慢慢站住了？')
+        )),
+        option('craft_start', '从手艺、拜师、入行或学本事开始', seq(
+          softSingle('t6_craft_entry', '最初入门，更接近哪一种？', [
+            option('family', '家里带着入门'),
+            option('master', '拜师学艺'),
+            option('self', '自己摸索'),
+            option('school', '学校或班上系统学'),
+            option('workshop', '在单位/作坊里学出来'),
+          ]),
+          softText('t6_craft_master_or_place', '如果有师傅、前辈或一个学艺的地方，您愿意先怎么称呼他/它？', { maxLength: 80 }),
+          softMulti('t6_craft_first_threshold', '刚入门时，最先卡住您的是哪些？', [
+            option('hands', '手上功夫'),
+            option('rules', '规矩门道'),
+            option('patience', '耐心和熬劲'),
+            option('materials', '材料工具'),
+            option('recognition', '别人认不认可'),
+          ]),
+          softText('t6_craft_first_scene', '有没有一个学本事的画面，最能说明您那时怎么一点点入门？'),
+          softText('t6_craft_become_own', '后来什么时候，您觉得这门本事开始真正变成自己的东西？')
+        )),
+        option('pushed_start', '是被安排、形势所迫，慢慢走上去的', seq(
+          softSingle('t6_pushed_force', '当时把您推上去的，主要是哪一股力量？', [
+            option('family', '家里安排'),
+            option('economy', '日子要紧'),
+            option('era', '外面形势变化'),
+            option('duty', '责任落到身上'),
+            option('mixed', '几件事一起压过来'),
+          ]),
+          softMulti('t6_pushed_mood', '刚被推着走的时候，心里更像哪些感觉？', [
+            option('resigned', '认了'),
+            option('afraid', '有点怕'),
+            option('angry', '也有不甘'),
+            option('practical', '先把日子过下去'),
+            option('unclear', '当时也说不清'),
+          ]),
+          softText('t6_pushed_scene', '有没有一个瞬间，让您知道“这条路我得走下去了”？'),
+          softText('t6_pushed_turn', '后来这条被推着走的路，有没有慢慢走出一点自己的选择？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't7',
+      title: '那时候靠什么把日子立住',
+      description: '聊聊靠什么把日子撑住、立住。',
+      icon: '立',
+      phase: 'journey',
+      content: '那时候，您主要靠什么把生活慢慢立住？',
+      hint: '可以是本事、工作、家里人，也可以是买卖零活一点点凑起来。',
+      answerMode: 'single',
+      branchDepthLimits: { skill_work: 5, family_support: 5, business_side_job: 5, patchwork: 4 },
+      options: [
+        option('skill_work', '主要靠一门本事、工作或固定活计', seq(
+          softText('t7_skill_work_what', '最让您心里有底的，是哪门本事或哪份活？', { maxLength: 80 }),
+          softSingle('t7_skill_work_stable', '它当时稳不稳？', [
+            option('stable', '比较稳定'),
+            option('seasonal', '忙闲不一样'),
+            option('uncertain', '并不太稳'),
+            option('improving', '后来慢慢稳了'),
+          ]),
+          softMulti('t7_skill_work_cost', '靠它立住日子，您付出的主要是什么？', [
+            option('time', '时间'),
+            option('body', '体力'),
+            option('patience', '耐心'),
+            option('face', '面子和委屈'),
+            option('family_time', '陪家人的时间'),
+          ]),
+          softText('t7_skill_work_scene', '哪一件事最能说明，您是真的靠它把日子撑起来了？')
+        )),
+        option('family_support', '更多是一家人一起扛过来的', seq(
+          softSingle('t7_family_who', '那时候家里谁和您一起扛得最多？', [
+            option('partner', '伴侣'),
+            option('parents', '父母'),
+            option('siblings', '兄弟姐妹'),
+            option('children', '子女也早早懂事'),
+            option('whole_family', '一家人一起'),
+          ]),
+          softMulti('t7_family_division', '家里大概是怎么分担的？', [
+            option('earn', '有人外头挣钱'),
+            option('home', '有人顾家里'),
+            option('borrow_save', '借、攒、省着过'),
+            option('care', '照顾老人孩子'),
+            option('mixed', '几头一起顶'),
+          ]),
+          softText('t7_family_hard_scene', '一家人一起扛的时候，哪一幕最不容易？'),
+          softText('t7_family_pride', '现在回头看，您最想替家里人记下一句什么？')
+        )),
+        option('business_side_job', '靠买卖、副业、兼差，一点点拼起来', seq(
+          softMulti('t7_side_job_kinds', '那时候做过哪些能换来日子的门路？', [
+            option('trade', '买卖'),
+            option('labor', '临时工/力气活'),
+            option('craft', '手艺零活'),
+            option('farming', '农活副业'),
+            option('service', '帮人跑腿服务'),
+          ]),
+          softSingle('t7_side_job_key', '其中最关键的一块是什么？', [
+            option('money', '最能挣钱'),
+            option('stable', '最稳定'),
+            option('people', '最靠人脉'),
+            option('skill', '最靠手艺'),
+            option('mixed', '说不清哪块最关键'),
+          ]),
+          softText('t7_side_job_day', '那样拼日子的一天，通常从什么事开始？'),
+          softText('t7_side_job_after', '这段经历后来给您留下的本事，是什么？')
+        )),
+        option('patchwork', '东一段西一段，说不上靠哪一样', seq(
+          softMulti('t7_patchwork_parts', '如果拆开看，哪些东西一起撑住了那段日子？', [
+            option('odd_jobs', '零工杂活'),
+            option('family', '家里帮衬'),
+            option('saving', '省吃俭用'),
+            option('borrowing', '借一点周转'),
+            option('luck', '碰上一点机会'),
+          ]),
+          softText('t7_patchwork_key_period', '有没有某一阵子特别关键，熬过去以后才松了一口气？'),
+          softText('t7_patchwork_self', '现在回头看，那段“先过下去”的日子，把您磨出了什么？')
+        )),
+      ],
+    },
+  ];
+}
+
+function createQuestionnaireExperienceTailQuestions(): MemoirRootQuestion[] {
+  const rootBase = {
+    required: false,
+    canSkip: true,
+  };
+
+  return [
+    {
+      ...rootBase,
+      id: 't8',
+      title: '最难的一关',
+      description: '轻轻记下路上最难的一关，愿意说多少就说多少。',
+      icon: '难',
+      phase: 'journey',
+      content: '这条路上最难熬、最难过的一关，您最先想到哪一种？',
+      hint: '这题比较重。能说多少说多少；不想说细，我们就轻轻放下。',
+      answerMode: 'single',
+      branchDepthLimits: { skill: 5, money: 4, family: 4, health: 3, defer: 1 },
+      options: [
+        option('skill', '能力、技术、本事上的难关', seq(
+          softText('t8_skill_block', '那一关最卡您的，是哪一步或哪件事？'),
+          softMulti('t8_skill_try', '您当时主要靠哪些办法往前过？', [
+            option('practice', '反复练'),
+            option('ask', '请教别人'),
+            option('observe', '自己看、自己琢磨'),
+            option('endure', '硬熬'),
+            option('change_way', '换一种做法'),
+          ]),
+          softText('t8_skill_turn', '后来哪一刻让您觉得，这关终于有点过去了？'),
+          softText('t8_skill_after', '过了这一关以后，您身上最不一样的是什么？')
+        )),
+        option('money', '经济压力、手头紧、日子难撑', seq(
+          softText('t8_money_period', '如果只记一个最紧的阶段，大概是什么时候？', { maxLength: 80 }),
+          softSingle('t8_money_support', '那时候主要靠什么顶过去？', [
+            option('self', '自己硬撑'),
+            option('family', '家里人一起扛'),
+            option('borrow', '借一点、周转一点'),
+            option('friends', '有人帮了一把'),
+            option('mixed', '很多办法凑在一起'),
+          ]),
+          softText('t8_money_scene', '那段日子里，有没有一个小细节最能说明“难”？'),
+          softText('t8_money_after', '后来日子松一点以后，您对钱、对生活的看法有没有变？')
+        )),
+        option('family', '家庭变故、家里那头的难', seq(
+          softSingle('t8_family_talk_level', '这件事现在说起来，您更愿意到哪一步？', [
+            option('can_talk', '可以平静说一说'),
+            option('brief', '只能点到为止'),
+            option('not_detail', '不想讲细节'),
+          ]),
+          softText('t8_family_weight', '如果只用很轻的方式记一笔，那件事最重的地方是什么？', { maxLength: 100 }),
+          softText('t8_family_changed', '那一关过去以后，您觉得自己哪一点被改变了？')
+        )),
+        option('health', '身体健康上的难关', seq(
+          softSingle('t8_health_effect', '那次健康上的难，主要影响了哪一头？', [
+            option('work', '做事工作'),
+            option('family', '照顾家里'),
+            option('mind', '心气和想法'),
+            option('pace', '生活节奏'),
+          ]),
+          softText('t8_health_adjust', '后来您是怎么一点点调整过来的？'),
+          softText('t8_health_now', '现在回头看，身体这件事教会您什么？')
+        )),
+        option('defer', '这段我不想说，先放一放', seq(
+          softText('t8_defer_note', '好，这一关我们先不往里问。前面说过的内容已经保存着，您也可以直接接着聊。', {
+            maxLength: 100,
+            placeholder: '可以留空，比如：这段以后再说。',
+          })
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't9',
+      title: '谁帮过或拦过',
+      description: '记下关键时候帮过您、拦过您，或让您变坚强的人。',
+      icon: '人',
+      phase: 'journey',
+      content: '关键时候，谁帮过您，或者谁让这条路更难走？',
+      hint: '不用急着评对错。先把那个人、那份关系，放到故事里。',
+      answerMode: 'single',
+      branchDepthLimits: { helper: 5, blocker: 4, self_only: 4, many_people: 5 },
+      options: [
+        option('helper', '有一位或几位贵人帮过我', seq(
+          softText('t9_helper_who', '这位帮过您的人，您愿意怎么称呼他/她？', { maxLength: 80 }),
+          softSingle('t9_helper_help_type', '他/她帮您的方式更接近哪一种？', [
+            option('chance', '给机会'),
+            option('teach', '教本事'),
+            option('money', '经济上帮一把'),
+            option('speak', '替您说话'),
+            option('company', '困难时陪着撑住'),
+          ]),
+          softText('t9_helper_scene', '您最记得他/她帮您的哪个场景？'),
+          softText('t9_helper_after', '这份帮助后来把您带到了哪里，或让您少走了哪段弯路？')
+        )),
+        option('blocker', '也有人拦过、难为过，或者让路更难走', seq(
+          softSingle('t9_blocker_relation', '这个阻力更接近哪一种？', [
+            option('person', '具体某个人'),
+            option('family', '家里不同意'),
+            option('workplace', '单位/行当里的阻力'),
+            option('custom', '规矩和偏见'),
+            option('era', '环境本身难'),
+          ]),
+          softSingle('t9_blocker_result', '后来这份阻力对您更像什么？', [
+            option('delay', '拖慢了路'),
+            option('test', '成了考验'),
+            option('redirect', '逼到另一条路上'),
+            option('scar', '留下了一点伤'),
+          ]),
+          softText('t9_blocker_scene', '如果愿意说，哪件事最能说明当时怎么被拦了一下？'),
+          softText('t9_blocker_now', '现在回头看，您会怎么理解那个人或那份阻力？')
+        )),
+        option('self_only', '很多时候只能靠自己', seq(
+          softMulti('t9_self_only_what', '说“靠自己”，主要靠的是哪些东西？', [
+            option('endure', '能熬'),
+            option('learn', '肯学'),
+            option('work_hard', '肯吃苦'),
+            option('decide', '自己拿主意'),
+            option('adapt', '会适应'),
+          ]),
+          softText('t9_self_only_scene', '有没有一件事最能说明，那个时候确实没人能替您扛？'),
+          softText('t9_self_only_price', '一个人扛过来，给您留下的代价和底气分别是什么？')
+        )),
+        option('many_people', '很多人都影响过，很难只说一个', seq(
+          softMulti('t9_many_people_types', '这些人里，主要有哪些类型？', [
+            option('family', '家里人'),
+            option('teachers', '老师前辈'),
+            option('friends', '朋友同事'),
+            option('partner', '伴侣'),
+            option('customers', '主顾客户'),
+          ]),
+          softSingle('t9_many_people_pick', '如果今天先挑一个最该写进回忆录的人，您会先挑哪一类？', [
+            option('helped_most', '帮得最多的人'),
+            option('changed_path', '改变路的人'),
+            option('remembered', '一直忘不了的人'),
+            option('hard_to_choose', '还是很难选'),
+          ]),
+          softText('t9_many_people_scene', '那我们先留一个共同点：这些人给您的人生，留下了什么？'),
+          softText('t9_many_people_later', '后面写成回忆录，您希望这些人被写成“贵人”，还是写成“一路上的人”？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't10',
+      title: '哪一步带到另一个阶段',
+      description: '找出把人生带到另一个阶段的那一步。',
+      icon: '转',
+      phase: 'journey',
+      content: '如果挑一步转折，哪一步最像把您带到了人生另一个阶段？',
+      hint: '转折不一定很大，也可能是搬一次家、换一份活、成一个家。',
+      answerMode: 'single',
+      branchDepthLimits: { move: 5, career_change: 6, marriage: 4, era_change: 5 },
+      options: [
+        option('move', '迁居、离开或换了生活地方', seq(
+          softText('t10_move_from_to', '那一步大概是从哪里到哪里？', { maxLength: 100 }),
+          softSingle('t10_move_drive', '这次迁动更像是主动还是被推着？', [
+            option('active', '主动想试'),
+            option('forced', '形势逼着'),
+            option('family', '家里安排'),
+            option('mixed', '两头都有'),
+          ]),
+          softMulti('t10_move_changed', '换地方以后，最先变的是哪些？', [
+            option('work', '做事谋生'),
+            option('people', '身边的人'),
+            option('mind', '想法眼界'),
+            option('family', '家里安排'),
+            option('identity', '自己身份'),
+          ]),
+          softText('t10_move_scene', '到新地方以后，哪一幕让您知道“我真的到另一个阶段了”？'),
+          softText('t10_move_now', '现在看，那次迁动是把您带远了，还是把您带开了？')
+        )),
+        option('career_change', '换行、转岗，或做事方式变了', seq(
+          softText('t10_change_before_after', '那次变化前后，您分别在做什么？', { maxLength: 120 }),
+          softSingle('t10_change_reason', '为什么会转？', [
+            option('opportunity', '看见机会'),
+            option('pressure', '原来的路走不动'),
+            option('person', '有人带了一把'),
+            option('family', '家里需要'),
+            option('era', '时代环境变了'),
+          ]),
+          softMulti('t10_change_hard', '转的时候最难适应的是什么？', [
+            option('skill', '本事要重来'),
+            option('people', '人脉环境变了'),
+            option('income', '收入不稳'),
+            option('face', '面子和身份'),
+            option('confidence', '心里没底'),
+          ]),
+          softText('t10_change_scene', '有没有一个小场景最能说明那次转变的难？'),
+          softText('t10_change_result', '后来什么最能说明，那次转变真的把人生带进了新阶段？')
+        )),
+        option('marriage', '结婚成家以后，人生阶段变了', seq(
+          softSingle('t10_marriage_changed', '成家后最先变的是什么？', [
+            option('duty', '责任'),
+            option('pace', '日子节奏'),
+            option('money', '花钱和谋生'),
+            option('place', '住处和去留'),
+            option('mind', '心态'),
+          ]),
+          softText('t10_marriage_scene', '有没有一件小事，让您忽然觉得自己真的成了家里顶事的人？'),
+          softText('t10_marriage_now', '现在回头看，成家给您带来的最大重量是什么？')
+        )),
+        option('era_change', '时代变化把人带到了新阶段', seq(
+          softSingle('t10_era_kind', '那次时代变化，最先落到您身上的是哪一头？', [
+            option('work', '工作谋生'),
+            option('place', '去留位置'),
+            option('family', '家里安排'),
+            option('market', '市场和行当'),
+            option('mind', '想法眼界'),
+          ]),
+          softMulti('t10_era_response', '面对变化，您当时主要怎么应对？', [
+            option('follow', '跟着变'),
+            option('wait', '先观望'),
+            option('learn', '重新学'),
+            option('hold', '守住原来的东西'),
+            option('forced', '被推着走'),
+          ]),
+          softText('t10_era_scene', '哪一件事最能说明那个时代真的变了？'),
+          softText('t10_era_self', '时代变了以后，您觉得自己被迫改变了什么，又守住了什么？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't11',
+      title: '最拿得出手的一件事',
+      description: '留下一件您心里最有分量的事。',
+      icon: '重',
+      phase: 'journey',
+      content: '一路走到这里，如果只先记一件最有分量的事，您想从哪一种讲起？',
+      hint: '可以是作品成果，也可以是一个责任、一个决定，或一件别人未必知道的事。',
+      answerMode: 'single',
+      branchDepthLimits: { work: 5, role: 4, decision: 5, unforgettable: 4 },
+      options: [
+        option('work', '一件作品、成果，或做成的事', seq(
+          softText('t11_work_name', '这件事或这个成果，您愿意怎么称呼它？', { maxLength: 100 }),
+          softMulti('t11_work_weight', '它的分量主要在哪些地方？', [
+            option('hard', '做得不容易'),
+            option('skill', '体现本事'),
+            option('people', '帮到别人'),
+            option('recognition', '被人认可'),
+            option('self_proof', '证明自己'),
+          ]),
+          softText('t11_work_scene', '它最不容易的那一幕，发生在哪里？'),
+          softText('t11_work_now', '现在回头看，它在您一生里算什么位置？')
+        )),
+        option('role', '某个角色或责任，我一直扛得很重', seq(
+          softSingle('t11_role_type', '这个角色更接近哪一类？', [
+            option('family', '家里角色'),
+            option('work', '工作责任'),
+            option('community', '对别人承担的事'),
+            option('master', '师傅/长辈/带人的角色'),
+          ]),
+          softText('t11_role_how', '最重的时候，您是怎么把它扛下来的？'),
+          softText('t11_role_seen', '别人有没有真正看见这份责任？如果没有，您希望现在怎么记它？')
+        )),
+        option('decision', '一次关键决定，后来影响很深', seq(
+          softText('t11_decision_what', '那次决定，最简单地说，是做了什么取舍？'),
+          softSingle('t11_decision_hardest', '当时最难的是哪一头？', [
+            option('family', '家里'),
+            option('money', '钱和日子'),
+            option('future', '前途不确定'),
+            option('people', '别人不理解'),
+            option('self', '自己心里过不去'),
+          ]),
+          softText('t11_decision_scene', '做决定前后，哪一幕最清楚？'),
+          softText('t11_decision_after', '后来什么最能说明，那次决定真的改变了后面的路？')
+        )),
+        option('unforgettable', '说不上最拿得出手，但有一件事一直忘不了', seq(
+          softText('t11_unforgettable_image', '那件事最先浮出来的是哪个画面？'),
+          softSingle('t11_unforgettable_reason', '它一直忘不了，更像因为什么？', [
+            option('warm', '温暖'),
+            option('regret', '遗憾'),
+            option('shock', '震动'),
+            option('pride', '自豪'),
+            option('lesson', '教训'),
+          ]),
+          softText('t11_unforgettable_now', '现在再想起它，您最想替当时的自己说什么？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't12',
+      title: '这条路后来怎么变了',
+      description: '看看这条路后来怎样变，您又怎样跟着变。',
+      icon: '变',
+      phase: 'journey',
+      content: '这条路走到后来，您觉得变化最大的是哪一块？',
+      hint: '变化可以来自行当、市场、家里责任，也可以来自年纪和心境。',
+      answerMode: 'single',
+      branchDepthLimits: { line_of_work: 5, market: 5, family_duty: 4, retired_reset: 4, hard_to_say: 5 },
+      options: [
+        option('line_of_work', '做的这门事本身变了', seq(
+          softSingle('t12_line_change_type', '它最明显是哪里变了？', [
+            option('craft', '做法/技术变了'),
+            option('people', '看这件事的人变了'),
+            option('tools', '工具材料变了'),
+            option('rules', '规矩标准变了'),
+            option('both', '里外都变了'),
+          ]),
+          softText('t12_line_when', '您最早从什么时候感觉到它真的不一样了？'),
+          softText('t12_line_keep', '这些变化里，您最想守住的是什么？'),
+          softText('t12_line_now', '现在这门事和年轻时最不像的地方是什么？')
+        )),
+        option('market', '市场、谋生方式、挣钱路子变了', seq(
+          softSingle('t12_market_signal', '最早让您感到“路子变了”的信号是什么？', [
+            option('customers', '客户/主顾变了'),
+            option('price', '价格收入变了'),
+            option('platform', '渠道平台变了'),
+            option('competition', '竞争变了'),
+            option('demand', '人们需要的东西变了'),
+          ]),
+          softMulti('t12_market_adjust', '您当时怎么调整自己？', [
+            option('learn', '学新东西'),
+            option('change_product', '改做法/改产品'),
+            option('find_people', '找新的人和渠道'),
+            option('hold', '守住原来的东西'),
+            option('reduce', '慢慢少做'),
+          ]),
+          softText('t12_market_loss_gain', '变化里，您觉得最可惜失去的是什么？又得到了一点什么？'),
+          softText('t12_market_self', '这段变化把您磨成了一个怎样做事的人？')
+        )),
+        option('family_duty', '家庭责任把后来的路改了不少', seq(
+          softSingle('t12_family_duty_type', '后来最牵动您的家庭责任是哪一头？', [
+            option('children', '子女'),
+            option('parents', '父母长辈'),
+            option('partner', '伴侣'),
+            option('grandchildren', '孙辈'),
+            option('whole_family', '整个家'),
+          ]),
+          softText('t12_family_duty_adjust', '为了顾住这头，您放下过或改变过什么？'),
+          softText('t12_family_duty_now', '现在回头看，那更像牺牲，还是另一种成全？')
+        )),
+        option('retired_reset', '退休以后，整条路像重新排了一遍', seq(
+          softMulti('t12_retired_reset_changes', '退休前后，变化最明显的是哪些？', [
+            option('time', '时间'),
+            option('identity', '身份'),
+            option('people', '来往的人'),
+            option('money', '收入安排'),
+            option('mind', '心态'),
+          ]),
+          softText('t12_retired_reset_pick', '后来您是怎么慢慢安排“接下来怎么过”的？'),
+          softText('t12_retired_reset_now', '现在这样的安排，最像您心里想要的日子吗？')
+        )),
+        option('hard_to_say', '变了很多，很难从一处说起', seq(
+          softMulti('t12_hard_to_say_parts', '如果先拆开看，哪些一起在变？', [
+            option('work', '做事方式'),
+            option('place', '住的地方'),
+            option('family', '家庭关系'),
+            option('mind', '自己的想法'),
+            option('body', '身体和精力'),
+          ]),
+          softSingle('t12_hard_to_say_stage', '变化最集中的，大概是哪一段？', [
+            option('young', '年轻起步时'),
+            option('middle', '中年承担时'),
+            option('late', '年纪渐长以后'),
+            option('all_along', '一路都在变'),
+          ]),
+          softText('t12_hard_to_say_one', '那我们先挑最有画面的一处变化，它是什么？'),
+          softText('t12_hard_to_say_now', '这些变化最后把您带成了一个怎样的人？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't13',
+      title: '成家、伴侣和家庭角色',
+      description: '成家、伴侣和家庭角色，愿意说到哪里就说到哪里。',
+      icon: '家',
+      phase: 'present',
+      content: '如果从成家、伴侣和家庭角色说起，您更愿意先聊哪一头？',
+      hint: '这题不硬追。愿意说我们就慢慢说；不愿意说，就先轻轻放下。',
+      answerMode: 'single',
+      branchDepthLimits: { marriage_story: 5, partner_influence: 5, duty_first: 4, defer: 2 },
+      options: [
+        option('marriage_story', '我愿意讲讲成家这一路', seq(
+          softText('t13_marriage_when', '这段日子，您愿意从哪个时候开始记？', { maxLength: 80 }),
+          softMulti('t13_marriage_change', '成家以后，最先变的是哪些？', [
+            option('place', '住处'),
+            option('money', '钱和日子'),
+            option('duty', '责任'),
+            option('mind', '心态'),
+            option('people', '和亲人的关系'),
+          ]),
+          softText('t13_marriage_hard', '这一路里最不容易的一段，是什么？'),
+          softText('t13_marriage_weight', '现在回头看，这段关系在您一生里最重要的分量是什么？')
+        )),
+        option('partner_influence', '伴侣对我后来的人生方向影响很大', seq(
+          softSingle('t13_partner_area', '这种影响更接近哪方面？', [
+            option('work', '工作和谋生'),
+            option('family', '家庭安排'),
+            option('mind', '看事情的方式'),
+            option('place', '去留与定居'),
+            option('support', '困难时互相撑住'),
+          ]),
+          softText('t13_partner_scene', '有没有一件事最能说明这种影响？'),
+          softText('t13_partner_now', '现在您会怎么说这份影响，是托住、改变，还是陪着走过？'),
+          softText('t13_partner_if_not', '如果没有这份影响，后来的人生会差很多吗？')
+        )),
+        option('duty_first', '很多时候，是家庭责任先放在前头', seq(
+          softSingle('t13_duty_type', '最先压到肩上的，主要是哪种责任？', [
+            option('raising', '养育孩子'),
+            option('elders', '照顾长辈'),
+            option('money', '撑起家用'),
+            option('relationship', '维系一家人'),
+            option('mixed', '几头一起'),
+          ]),
+          softText('t13_duty_choice', '为了顾住这头，您放下过、改过什么？'),
+          softText('t13_duty_self', '这份责任把您变成了怎样的人？')
+        )),
+        option('defer', '这题我想轻一点，先不多说', seq(
+          softText('t13_defer_note', '好，这里我先轻轻记一笔。前面说过的内容都在，等您愿意时再回来。', {
+            maxLength: 100,
+            placeholder: '可以留空，比如：这段先放一放。',
+          })
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't14',
+      title: '子女、徒弟、晚辈',
+      description: '说说子女、徒弟、学生，或被您影响过的晚辈。',
+      icon: '传',
+      phase: 'present',
+      content: '说到子女、徒弟、学生，或被您带过的晚辈，您更想先从哪一头聊？',
+      hint: '没有徒弟也没关系。普通家里晚辈、学生、年轻人，都可以算在这里。',
+      answerMode: 'single',
+      branchDepthLimits: { children: 5, apprentices: 5, both: 6, none_or_defer: 2 },
+      options: [
+        option('children', '先说子女、家里晚辈', seq(
+          softSingle('t14_children_role', '在子女晚辈面前，您更像哪一种长辈？', [
+            option('strict', '要求比较严'),
+            option('supportive', '背后支持'),
+            option('quiet', '话不多但心里惦记'),
+            option('practical', '教他们过日子'),
+            option('mixed', '几种都有'),
+          ]),
+          softMulti('t14_children_value', '这些年，您最看重他们哪些方面？', [
+            option('health', '平安健康'),
+            option('work', '能立住'),
+            option('character', '做人做事'),
+            option('family', '一家人和气'),
+            option('independent', '能自己拿主意'),
+          ]),
+          softText('t14_children_worry', '如果还有点放不下，通常是哪一头？'),
+          softText('t14_children_message', '最想留给他们的一句话或一种做法，会是什么？')
+        )),
+        option('apprentices', '更想说徒弟、学生、跟着学的人', seq(
+          softText('t14_apprentices_start', '最早带人、教人，是从什么时候开始的？', { maxLength: 80 }),
+          softSingle('t14_apprentices_way', '您更接近哪一种带法？', [
+            option('strict', '要求比较严'),
+            option('patient', '慢慢带着走'),
+            option('practice', '边做边教'),
+            option('watch', '让他先看再上手'),
+            option('mixed', '看人来带'),
+          ]),
+          softMulti('t14_apprentices_hard', '带徒弟/学生最难的是哪些？', [
+            option('patience', '耐心'),
+            option('foundation', '基本功'),
+            option('attitude', '态度'),
+            option('inherit', '能不能接住精神'),
+            option('life', '各人生活压力不同'),
+          ]),
+          softText('t14_apprentices_scene', '有没有一个教人的画面，让您觉得这个人真学进去了，或还差一口气？'),
+          softText('t14_apprentices_legacy', '如果有人把您的东西接过去，您最希望他接住的到底是什么？')
+        )),
+        option('both', '子女和徒弟/学生，两头都想说', seq(
+          softSingle('t14_both_first', '如果先开一头，您想先从哪边说？', [
+            option('children', '先说子女'),
+            option('apprentices', '先说徒弟/学生'),
+          ]),
+          softMulti('t14_both_common', '这两头放在一起，您最想传下去的有哪些共同点？', [
+            option('character', '做人'),
+            option('skill', '本事'),
+            option('attitude', '态度'),
+            option('family', '顾家和责任'),
+            option('independence', '自己立得住'),
+          ]),
+          softText('t14_both_difference', '真正带起来时，对子女和对徒弟，最大的不同是什么？'),
+          softText('t14_both_unsettled', '现在这两头里，哪一头最让您放心，哪一头还放不下？'),
+          softText('t14_both_legacy', '以后别人记住您时，您更希望被记住“养成了人”，还是“教下了东西”？')
+        )),
+        option('none_or_defer', '没有，或者这题先放一放', seq(
+          softText('t14_defer_note', '好，这里我们先轻轻放下。后面您想说时，我再帮您接回来。', {
+            maxLength: 100,
+            placeholder: '可以留空，比如：这题先放一放。',
+          })
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't15',
+      title: '回头看当年的自己',
+      description: '回头看看当年的自己，不急着下结论。',
+      icon: '望',
+      phase: 'present',
+      content: '现在回头看当年的自己，哪一种说法更接近您心里的感觉？',
+      hint: '不用说得圆满。真实一点、短一点，都可以。',
+      answerMode: 'single',
+      branchDepthLimits: { agree: 4, regret_but_ok: 5, would_change: 5, hard_to_say: 3 },
+      options: [
+        option('agree', '大体认同当年的选择', seq(
+          softSingle('t15_agree_part', '最让您认同的是哪一块？', [
+            option('work', '走的路'),
+            option('family', '对家的承担'),
+            option('character', '做人方式'),
+            option('endure', '当年的坚持'),
+            option('choice', '某个关键选择'),
+          ]),
+          softText('t15_agree_proof', '哪件事最能说明您为什么认同当年的自己？'),
+          softText('t15_agree_words', '如果现在对当年的自己说一句话，您会说什么？')
+        )),
+        option('regret_but_ok', '也有遗憾，但不后悔', seq(
+          softSingle('t15_regret_kind', '这份遗憾更接近哪一类？', [
+            option('person', '某个人'),
+            option('chance', '错过的机会'),
+            option('family', '家里的亏欠'),
+            option('self', '对自己的亏欠'),
+            option('time', '时间过去了'),
+          ]),
+          softText('t15_regret_why_ok', '可您为什么又说“不后悔”？'),
+          softText('t15_regret_price', '那份代价，后来是怎么一点点消化掉的？'),
+          softText('t15_regret_now', '现在再说这件事，心里更像放下了，还是学会带着它过？')
+        )),
+        option('would_change', '如果能重来，有一两处会改一点', seq(
+          softText('t15_change_what', '最想改动的一处，会是什么？'),
+          softSingle('t15_change_reason', '想改它，主要是因为什么？', [
+            option('less_hard', '想少吃一点苦'),
+            option('person', '想更好对某个人'),
+            option('chance', '想抓住机会'),
+            option('self', '想更照顾自己'),
+            option('path', '想换一种走法'),
+          ]),
+          softText('t15_change_result', '如果真改了，后来的日子会更好，还是只是变成另一种难？'),
+          softText('t15_change_now', '今天能这样平静回看，对您来说说明了什么？')
+        )),
+        option('hard_to_say', '一时说不上来', seq(
+          softMulti('t15_hard_to_say_image', '如果不下结论，当年的自己更像哪些样子？', [
+            option('young', '年轻气盛'),
+            option('hardworking', '很能吃苦'),
+            option('confused', '也迷糊'),
+            option('responsible', '早早担事'),
+            option('ordinary', '就是普通人过日子'),
+          ]),
+          softText('t15_hard_to_say_now', '现在的您，最不像当年的哪一点？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't16',
+      title: '一生最值、最放不下',
+      description: '轻轻拢一拢这一生最值、最放不下的部分。',
+      icon: '心',
+      phase: 'present',
+      content: '如果把这一生往一起拢一拢，您更愿意先从哪一头说？',
+      hint: '这题比较重，我们不盘问。愿意说到哪里，就停在哪里。',
+      answerMode: 'single',
+      branchDepthLimits: { worthwhile: 4, cannot_let_go: 4, unfinished: 3, defer: 1 },
+      options: [
+        option('worthwhile', '先说最值得的那一部分', seq(
+          softSingle('t16_worth_kind', '最值得的，更接近哪一种？', [
+            option('family', '家里人'),
+            option('work', '做成的事'),
+            option('skill', '一门本事'),
+            option('character', '做人方式'),
+            option('survive', '把日子过下来了'),
+          ]),
+          softText('t16_worth_scene', '如果只挑一件事或一段日子来代表“值得”，您会挑什么？'),
+          softText('t16_worth_why', '它为什么在您心里占这么重？')
+        )),
+        option('cannot_let_go', '更想说最放不下的人或事', seq(
+          softSingle('t16_letgo_type', '这份放不下，更接近什么？', [
+            option('person', '一个人'),
+            option('family', '家里一件事'),
+            option('regret', '一份遗憾'),
+            option('promise', '一个没完成的心愿'),
+            option('place', '某个地方'),
+          ]),
+          softText('t16_letgo_light', '如果只用很轻的方式记一笔，它为什么一直留在心里？'),
+          softText('t16_letgo_now', '现在和它相处，您更像是在守着它，还是慢慢放它过去？')
+        )),
+        option('unfinished', '还有一点遗憾，或一直没了结', seq(
+          softText('t16_unfinished_what', '如果只说一句，那件没了结的事是什么？'),
+          softText('t16_unfinished_meaning', '今天还能把它说出来，对您来说意味着什么？')
+        )),
+        option('defer', '这题先轻轻带过', seq(
+          softText('t16_defer_note', '好，这题我们先不往重处走。您可以留一句很短的提示，也可以空着。', {
+            maxLength: 100,
+            placeholder: '可以留空，比如：先轻轻带过。',
+          })
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't17',
+      title: '想留给后人的是什么',
+      description: '想一想，最希望后人从您这里带走什么。',
+      icon: '留',
+      phase: 'blessing',
+      content: '如果让后人从您这一生里带走一点东西，您最想留下哪一种？',
+      hint: '可以是一句话、一种做事方式，也可以是一门经验、手艺或生活门道。',
+      answerMode: 'single',
+      branchDepthLimits: { words: 4, way_of_doing: 4, skill_or_experience: 5, both: 5 },
+      options: [
+        option('words', '留一句话、一种提醒', seq(
+          softText('t17_words_what', '这句话如果说得最简单，会是什么？', { maxLength: 100 }),
+          softSingle('t17_words_to_whom', '您最想把它留给谁？', [
+            option('family', '家里人'),
+            option('young', '年轻人'),
+            option('apprentices', '徒弟/学生'),
+            option('everyone', '后来看到这段故事的人'),
+          ]),
+          softText('t17_words_why', '为什么这句话是您最想留下的？')
+        )),
+        option('way_of_doing', '留一种做事、做人的方式', seq(
+          softMulti('t17_way_parts', '这种方式里，最重要的是哪些？', [
+            option('honest', '实在'),
+            option('patient', '耐心'),
+            option('responsible', '有担当'),
+            option('craftsmanship', '把事做好'),
+            option('kind', '对人厚道'),
+          ]),
+          softText('t17_way_source', '您觉得自己是在哪些年里，把这套做法慢慢熬出来的？'),
+          softText('t17_way_future', '如果后来的人真记住这一点，您希望他们怎么用？')
+        )),
+        option('skill_or_experience', '留一门手艺、经验，或一套门道', seq(
+          softText('t17_skill_core', '如果只留最核心的一点，它是什么？'),
+          softSingle('t17_skill_form', '您更希望它怎么留下来？', [
+            option('people', '留在人身上'),
+            option('words', '留成文字经验'),
+            option('works', '留在作品或做法里'),
+            option('family', '留在家里规矩里'),
+            option('mixed', '几种都要一点'),
+          ]),
+          softText('t17_skill_hard', '您最担心后来的人接不住的是哪一块？'),
+          softText('t17_skill_hope', '如果真有人接住了，您最希望他接住的到底是什么？')
+        )),
+        option('both', '既想留给家里人，也想留给更大一点的人群', seq(
+          softText('t17_both_family', '如果先说家里人，您最想留给他们哪一点？'),
+          softText('t17_both_public', '如果放大一点，您又最想留给后来的人什么？'),
+          softMulti('t17_both_difference', '这两种“留下”，在您心里主要差在哪？', [
+            option('closeness', '亲疏不同'),
+            option('detail', '家里能说细，外面只能说大意'),
+            option('responsibility', '责任不同'),
+            option('same_root', '其实根是一样的'),
+          ]),
+          softText('t17_both_now', '如果以后别人记住您，您最希望别人记住您留下了什么？')
+        )),
+      ],
+    },
+    {
+      ...rootBase,
+      id: 't18',
+      title: '还有哪段不记会可惜',
+      description: '最后留一个口子，把还舍不得漏掉的人和事补上。',
+      icon: '补',
+      phase: 'blessing',
+      content: '最后我想给您留一个口子。还有哪一段，现在不记以后会觉得可惜？',
+      hint: '可以补一件事、一个人、一段一直没机会说的话；也可以今天先到这里。',
+      answerMode: 'single',
+      branchDepthLimits: { single_event: 4, important_person: 4, unsaid_words: 5, stop_here: 1 },
+      options: [
+        option('single_event', '还有一件事，现在不记以后会可惜', seq(
+          softText('t18_event_name', '那件事，您愿意先用一句最简单的话记下来吗？', { maxLength: 100 }),
+          softSingle('t18_event_kind', '它更像哪一种事？', [
+            option('warm', '温暖的事'),
+            option('hard', '艰难的事'),
+            option('turning', '转折的事'),
+            option('ordinary', '普通但舍不得丢的事'),
+            option('regret', '带点遗憾的事'),
+          ]),
+          softText('t18_event_why', '它为什么一直留在您心里，觉得该记一笔？'),
+          softText('t18_event_now', '今天把它说出来，像是补了一笔、放下一点，还是终于没让它丢掉？')
+        )),
+        option('important_person', '还有一个重要的人，想再记一笔', seq(
+          softText('t18_person_call', '那个人，您想先怎么称呼他/她？', { maxLength: 80 }),
+          softMulti('t18_person_weight', '这个人重要，主要因为哪些？', [
+            option('raised', '照看/养育过您'),
+            option('helped', '帮过您'),
+            option('taught', '教过您'),
+            option('loved', '彼此牵挂'),
+            option('unfinished', '有话没说完'),
+          ]),
+          softText('t18_person_scene', '如果只为他/她留一个画面，您会留哪一个？'),
+          softText('t18_person_line', '如果只为他/她留一句话，您最想留下哪一句？')
+        )),
+        option('unsaid_words', '还有一段一直没机会好好说的话', seq(
+          softSingle('t18_unsaid_to_type', '这段话最想对谁说？', [
+            option('family', '家里人'),
+            option('partner', '伴侣'),
+            option('friend', '朋友/熟人'),
+            option('apprentice', '徒弟/学生/晚辈'),
+            option('self', '对当年的自己'),
+          ]),
+          softText('t18_unsaid_core', '这段话最核心的一句，会是什么？'),
+          softText('t18_unsaid_hold', '这些年为什么一直没机会好好说？'),
+          softText('t18_unsaid_now', '今天能把它说出来，对您来说更像补上了什么？')
+        )),
+        option('stop_here', '今天先到这儿，已经差不多了', seq(
+          softText('t18_stop_here_saved', '好，今天先到这里。前面说过的内容已经保存好了，等您有空回来，我们还可以从这里继续补。', {
+            maxLength: 80,
+            placeholder: '可以留空，不用再补。',
+          })
+        )),
+      ],
+    },
+  ];
+}
+
+memoirQuestionnaire.version = 30;
+memoirQuestionnaire.questions = [
+  memoirQuestionnaire.questions[0],
+  ...createQuestionnaireExperienceQuestions(),
+  ...createQuestionnaireExperienceTailQuestions(),
+];
