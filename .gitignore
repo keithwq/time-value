@@ -16,6 +16,7 @@ build/
 # IDE
 .vscode/
 .idea/
+.worktrees/
 .claude/
 .playwright-mcp/
 .trae/
