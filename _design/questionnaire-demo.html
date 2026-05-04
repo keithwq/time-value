@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时光留存 · 问卷采集</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-main: #FEF9F3;
+      --text-primary: #3D3D3D;
+      --text-secondary: #888888;
+      --color-primary: #D4663D;
+      --color-secondary: #2C5F4F;
+      --color-accent: #E8B44F;
+      --border-light: #E8E0D5;
+      --serif: 'Noto Serif SC', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        45deg, transparent, transparent 2px,
+        rgba(139, 111, 71, 0.02) 2px, rgba(139, 111, 71, 0.02) 4px
+      );
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 56px;
+      padding-top: 20px;
+    }
+
+    .nav-back {
+      font-size: 15px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      background: none;
+      border: none;
+      padding: 8px 0;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-back:hover { color: var(--color-primary); }
+
+    .nav-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .progress-wrap {
+      margin-bottom: 56px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .progress-bar {
+      height: 2px;
+      background: var(--border-light);
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--color-primary);
+      transition: width 0.5s ease;
+    }
+
+    .question-wrap {
+      min-height: 260px;
+      margin-bottom: 64px;
+    }
+
+    .question-number {
+      font-size: 13px;
+      color: var(--color-primary);
+      letter-spacing: 0.1em;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .question-text {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.6;
+      margin-bottom: 40px;
+      letter-spacing: 0.02em;
+    }
+
+    .answer-input {
+      width: 100%;
+      padding: 12px 0;
+      border: none;
+      border-bottom: 1px solid var(--border-light);
+      background: transparent;
+      font-size: 18px;
+      color: var(--text-primary);
+      font-family: var(--sans);
+      line-height: 1.8;
+      outline: none;
+      resize: none;
+      transition: border-color 0.3s ease;
+    }
+
+    .answer-input::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.5;
+    }
+
+    .answer-input:focus {
+      border-bottom-color: var(--color-primary);
+    }
+
+    textarea.answer-input {
+      min-height: 100px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .btn-next {
+      flex: 1;
+      padding: 16px 0;
+      border: 1px solid var(--color-primary);
+      background: transparent;
+      color: var(--color-primary);
+      font-size: 17px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.12em;
+      min-height: 56px;
+      border-radius: 2px;
+    }
+
+    .btn-next:hover {
+      background: var(--color-primary);
+      color: var(--bg-main);
+    }
+
+    .btn-save {
+      padding: 16px 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: color 0.3s ease;
+      letter-spacing: 0.06em;
+      min-height: 56px;
+    }
+
+    .btn-save:hover { color: var(--color-secondary); }
+
+    .question-wrap {
+      transition: opacity 0.3s ease;
+    }
+
+    .question-wrap.fade-out {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <button class="nav-back" onclick="prevQuestion()">← 返回</button>
+      <span class="nav-title">故事采集</span>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text">第 1 题，共 3 题</span>
+        <span id="progress-pct">33%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width: 33%"></div>
+      </div>
+    </div>
+
+    <div class="question-wrap" id="question-wrap">
+      <!-- 动态渲染 -->
+    </div>
+
+    <div class="actions">
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">下一题</button>
+      <button class="btn-save" onclick="saveDraft()">保存草稿</button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        id: 'q1',
+        type: 'choice',
+        text: '您主要从事什么手艺或艺术？',
+        options: [
+          { value: 'carving', label: '雕刻（木雕、石雕等）' },
+          { value: 'weaving', label: '编织（刺绣、织布等）' },
+          { value: 'pottery', label: '陶艺（陶瓷、泥塑等）' },
+          { value: 'painting', label: '绘画（书法、国画等）' },
+          { value: 'other', label: '其他' }
+        ],
+        followups: {
+          carving: {
+            id: 'f1_carving',
+            text: '关于"雕刻"，您从事这项手艺已经多久了？',
+            type: 'text',
+            placeholder: '例如：三十年、从小就开始学等'
+          },
+          weaving: {
+            id: 'f1_weaving',
+            text: '关于"编织"，您最擅长的是哪一种？',
+            type: 'choice',
+            options: [
+              { value: 'embroidery', label: '刺绣' },
+              { value: 'weaving', label: '织布' },
+              { value: 'knitting', label: '编织' }
+            ]
+          },
+          pottery: {
+            id: 'f1_pottery',
+            text: '关于"陶艺"，您的作品主要用途是什么？',
+            type: 'text',
+            placeholder: '例如：日用器皿、艺术创作等'
+          }
+        }
+      }
+    ];
+
+    let current = 0;
+    let selectedOption = null;
+    let followupAnswer = null;
+    const answers = {};
+
+    function render() {
+      const q = questions[current];
+      const wrap = document.getElementById('question-wrap');
+
+      document.getElementById('progress-text').textContent = `第 1 题`;
+      document.getElementById('progress-pct').textContent = `100%`;
+      document.getElementById('progress-fill').style.width = `100%`;
+      document.getElementById('btn-next').textContent = '下一题';
+
+      if (q.type === 'choice') {
+        wrap.innerHTML = `
+          <div class="question-number">Q1</div>
+          <div class="question-text">${q.text}</div>
+          <div class="options-list">
+            ${q.options.map(opt => `
+              <button class="option-btn" data-value="${opt.value}">
+                ${opt.label}
+              </button>
+            `).join('')}
+          </div>
+        `;
+
+        document.querySelectorAll('.option-btn').forEach(btn => {
+          btn.addEventListener('click', () => selectOption(btn.dataset.value));
+        });
+      }
+    }
+
+    function selectOption(value) {
+      selectedOption = value;
+      const q = questions[current];
+      const followup = q.followups?.[value];
+
+      if (followup) {
+        showFollowup(followup);
+      } else {
+        document.getElementById('btn-next').disabled = false;
+      }
+    }
+
+    function showFollowup(followup) {
+      const wrap = document.getElementById('question-wrap');
+      let followupHtml = `
+        <div style="margin-top: 40px; padding-top: 40px; border-top: 1px solid var(--border-light);">
+          <div class="question-number" style="color: var(--color-secondary);">追问</div>
+          <div class="question-text">${followup.text}</div>
+      `;
+
+      if (followup.type === 'text') {
+        followupHtml += `
+          <textarea class="answer-input" id="followup-answer" placeholder="${followup.placeholder}" rows="3"></textarea>
+        `;
+      } else if (followup.type === 'choice') {
+        followupHtml += `
+          <div class="options-list">
+            ${followup.options.map(opt => `
+              <button class="option-btn followup-option" data-value="${opt.value}">
+                ${opt.label}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      followupHtml += `</div>`;
+      wrap.innerHTML += followupHtml;
+
+      if (followup.type === 'text') {
+        const textarea = document.getElementById('followup-answer');
+        textarea.addEventListener('input', (e) => {
+          followupAnswer = e.target.value;
+          document.getElementById('btn-next').disabled = !followupAnswer.trim();
+        });
+        textarea.focus();
+      } else {
+        document.querySelectorAll('.followup-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            followupAnswer = btn.dataset.value;
+            document.getElementById('btn-next').disabled = false;
+            btn.style.borderColor = 'var(--color-primary)';
+            btn.style.backgroundColor = 'var(--color-primary)';
+            btn.style.color = 'var(--bg-main)';
+          });
+        });
+      }
+    }
+
+    function nextQuestion() {
+      if (!selectedOption) {
+        alert('请先选择一个选项');
+        return;
+      }
+
+      answers[questions[current].id] = {
+        selected: selectedOption,
+        followup: followupAnswer
+      };
+
+      alert('提交成功！\n' + JSON.stringify(answers, null, 2));
+    }
+
+    function prevQuestion() {
+      selectedOption = null;
+      followupAnswer = null;
+      render();
+    }
+
+    function saveDraft() {
+      if (selectedOption) {
+        answers[questions[current].id] = {
+          selected: selectedOption,
+          followup: followupAnswer
+        };
+      }
+      alert('草稿已保存');
+    }
+
+    // 添加样式
+    const style = document.createElement('style');
+    style.textContent = `
+      .options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .option-btn {
+        width: 100%;
+        padding: 16px;
+        border: 1px solid var(--border-light);
+        background: transparent;
+        color: var(--text-primary);
+        font-size: 16px;
+        font-family: var(--sans);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: left;
+        min-height: 56px;
+        border-radius: 2px;
+      }
+
+      .option-btn:hover {
+        border-color: var(--color-primary);
+        background: #F9F6F0;
+      }
+
+      .option-btn:active {
+        border-color: var(--color-primary);
+        background: var(--color-primary);
+        color: var(--bg-main);
+      }
+    `;
+    document.head.appendChild(style);
+
+    render();
+  </script>
+</body>
+</html>

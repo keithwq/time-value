@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时光留存 · 微信授权</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-main: #FEF9F3;
+      --text-primary: #3D3D3D;
+      --text-secondary: #888888;
+      --color-primary: #D4663D;
+      --color-secondary: #2C5F4F;
+      --wechat-green: #09B981;
+      --border-light: #E8E0D5;
+      --serif: 'Noto Serif SC', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        45deg, transparent, transparent 2px,
+        rgba(139, 111, 71, 0.02) 2px, rgba(139, 111, 71, 0.02) 4px
+      );
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      margin-bottom: 56px;
+      padding-top: 20px;
+    }
+
+    .nav-back {
+      font-size: 15px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      background: none;
+      border: none;
+      padding: 8px 0;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-back:hover { color: var(--color-primary); }
+
+    .header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .title {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .content {
+      margin-bottom: 64px;
+    }
+
+    .info-box {
+      background: #F9F6F0;
+      border-left: 4px solid var(--color-primary);
+      padding: 16px;
+      margin-bottom: 32px;
+      border-radius: 2px;
+    }
+
+    .info-box p {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      letter-spacing: 0.02em;
+    }
+
+    .btn-wechat {
+      width: 100%;
+      padding: 16px 0;
+      background: var(--wechat-green);
+      color: white;
+      font-size: 17px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s ease;
+      letter-spacing: 0.12em;
+      min-height: 56px;
+      border-radius: 2px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-wechat:hover {
+      opacity: 0.9;
+    }
+
+    .wechat-icon {
+      width: 20px;
+      height: 20px;
+      display: inline-block;
+    }
+
+    .privacy-notice {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.8;
+      letter-spacing: 0.02em;
+    }
+
+    .privacy-notice a {
+      color: var(--color-primary);
+      text-decoration: none;
+    }
+
+    .privacy-notice a:hover {
+      text-decoration: underline;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <button class="nav-back" onclick="history.back()">← 返回</button>
+    </div>
+
+    <div class="header">
+      <h1 class="title">微信授权登录</h1>
+      <p class="subtitle">快速开始您的故事之旅</p>
+    </div>
+
+    <div class="content">
+      <div class="info-box">
+        <p>我们将使用您的微信账号信息来创建账户，您可以随时修改个人信息。</p>
+      </div>
+
+      <button class="btn-wechat" onclick="handleWechatLogin()">
+        <svg class="wechat-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8.688 12.255c0 .645-.516 1.161-1.161 1.161-.645 0-1.161-.516-1.161-1.161 0-.645.516-1.161 1.161-1.161.645 0 1.161.516 1.161 1.161zm6.624 0c0 .645-.516 1.161-1.161 1.161-.645 0-1.161-.516-1.161-1.161 0-.645.516-1.161 1.161-1.161.645 0 1.161.516 1.161 1.161z"/>
+          <path d="M12 2C6.48 2 2 5.58 2 10c0 2.54 1.19 4.81 3.04 6.27.14 2.33 1.53 4.34 3.54 5.5 1.04.59 2.26.92 3.54.92.66 0 1.31-.08 1.93-.23.82.55 1.88.88 3.02.88 1.42 0 2.74-.45 3.77-1.22 1.85-1.16 3.14-3.17 3.28-5.5 1.85-1.46 3.04-3.73 3.04-6.27 0-4.42-4.48-8-10-8z"/>
+        </svg>
+        使用微信登录
+      </button>
+
+      <div class="privacy-notice">
+        点击登录即表示您同意<a href="#">《隐私政策》</a>和<a href="#">《用户协议》</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function handleWechatLogin() {
+      // 模拟微信授权成功
+      setTimeout(() => {
+        window.location.href = 'profile-demo.html';
+      }, 500);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时光留存 · 登录</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-main: #FEF9F3;
+      --text-primary: #3D3D3D;
+      --text-secondary: #666666;
+      --color-primary: #D4663D;
+      --color-secondary: #2C5F4F;
+      --color-accent: #E8B44F;
+      --border-light: #E8E0D5;
+      --serif: 'Noto Serif SC', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* 背景纹理 */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 2px,
+          rgba(139, 111, 71, 0.02) 2px,
+          rgba(139, 111, 71, 0.02) 4px
+        );
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 390px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 顶部区域 */
+    .header {
+      text-align: center;
+      margin-bottom: 80px;
+      padding-top: 40px;
+    }
+
+    .logo {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      letter-spacing: 0.05em;
+    }
+
+    .tagline {
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      letter-spacing: 0.12em;
+    }
+
+    /* 表单区域 */
+    .form-group {
+      margin-bottom: 48px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      font-family: var(--sans);
+      letter-spacing: 0.06em;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 0;
+      border: none;
+      border-bottom: 1px solid var(--border-light);
+      background: transparent;
+      font-size: 18px;
+      color: var(--text-primary);
+      font-family: var(--sans);
+      transition: border-color 0.3s ease;
+      outline: none;
+    }
+
+    .form-group input::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.6;
+    }
+
+    .form-group input:focus {
+      border-bottom-color: var(--color-primary);
+    }
+
+    /* 按钮 */
+    .btn {
+      width: 100%;
+      padding: 16px 0;
+      border: 1px solid var(--color-primary);
+      background: transparent;
+      color: var(--color-primary);
+      font-size: 17px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.12em;
+      margin-bottom: 24px;
+    }
+
+    .btn:hover {
+      background-color: var(--color-primary);
+      color: var(--bg-main);
+    }
+
+    .btn:active {
+      opacity: 0.9;
+    }
+
+    /* 底部链接 */
+    .footer-links {
+      text-align: center;
+      font-size: 16px;
+      color: var(--text-secondary);
+    }
+
+    .footer-links a {
+      color: var(--color-primary);
+      text-decoration: none;
+      transition: color 0.3s ease;
+      margin: 0 8px;
+    }
+
+    .footer-links a:hover {
+      color: var(--color-secondary);
+    }
+
+    /* 响应式 */
+    @media (max-width: 480px) {
+      .header {
+        margin-bottom: 60px;
+        padding-top: 30px;
+      }
+
+      .logo {
+        font-size: 28px;
+      }
+
+      .form-group {
+        margin-bottom: 40px;
+      }
+    }
+
+    /* 无障碍 */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 顶部 -->
+    <div class="header">
+      <div class="logo">时光留存</div>
+      <div class="tagline">非遗文化传承平台</div>
+    </div>
+
+    <!-- 表单 -->
+    <form class="form">
+      <div class="form-group">
+        <label for="phone">手机号</label>
+        <input
+          type="tel"
+          id="phone"
+          placeholder="请输入 11 位手机号"
+          required
+          minlength="11"
+          maxlength="11"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input
+          type="password"
+          id="password"
+          placeholder="至少 6 位密码"
+          required
+          minlength="6"
+        >
+      </div>
+
+      <button type="submit" class="btn">登 录</button>
+    </form>
+
+    <!-- 底部 -->
+    <div class="footer-links">
+      还没有账号？<a href="#register">注册新账号</a>
+    </div>
+  </div>
+
+  <script>
+    // 简单的表单验证
+    document.querySelector('.form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('phone').value;
+      const password = document.getElementById('password').value;
+
+      if (!/^\d{11}$/.test(phone)) {
+        alert('请输入正确的 11 位手机号');
+        return;
+      }
+
+      if (password.length < 6) {
+        alert('密码至少 6 位');
+        return;
+      }
+
+      alert(`登录成功！\n手机号: ${phone}`);
+    });
+  </script>
+</body>
+</html>

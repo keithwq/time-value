@@ -1,0 +1,246 @@
+{
+  "id": "q0_greeting",
+  "content": "您好，我该怎么称呼您呢？",
+  "hint": "选择您希望我如何称呼您",
+  "answerMode": "single",
+  "isOptional": false,
+  "options": [
+    {
+      "label": "称呼我的大名",
+      "value": "full_name",
+      "followups": [
+        {
+          "id": "f1_1",
+          "content": "请问您的大名是？",
+          "hint": "",
+          "answerMode": "text",
+          "isOptional": false,
+          "followups": [
+            {
+              "id": "f1_2",
+              "content": "这个名字是谁给您起的？",
+              "hint": "",
+              "answerMode": "text",
+              "isOptional": false,
+              "followups": [
+                {
+                  "id": "f1_3",
+                  "content": "您知道这个名字有什么寓意吗？",
+                  "hint": "",
+                  "answerMode": "text",
+                  "isOptional": false,
+                  "followups": [
+                    {
+                      "id": "f1_4",
+                      "content": "您的名字里有辈分字吗？",
+                      "hint": "",
+                      "answerMode": "text",
+                      "isOptional": false,
+                      "followups": [
+                        {
+                          "id": "f1_5",
+                          "content": "您在家里排行老几？",
+                          "hint": "",
+                          "answerMode": "text",
+                          "isOptional": false,
+                          "followups": [
+                            {
+                              "id": "f1_6",
+                              "content": "您兄弟姐妹一共几个人？",
+                              "hint": "",
+                              "answerMode": "text",
+                              "isOptional": false,
+                              "followups": [
+                                {
+                                  "id": "f1_7",
+                                  "content": "方便说一下您是哪一年出生的吗？这样方便我更好地了解您。",
+                                  "hint": "",
+                                  "answerMode": "text",
+                                  "isOptional": false,
+                                  "followups": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "称呼亲友叫我的名字",
+      "value": "nickname",
+      "followups": [
+        {
+          "id": "f2_1",
+          "content": "那亲友们都怎么叫您？",
+          "hint": "",
+          "answerMode": "text",
+          "isOptional": false,
+          "followups": [
+            {
+              "id": "f2_2",
+              "content": "这个称呼是从什么时候开始的？",
+              "hint": "",
+              "answerMode": "text",
+              "isOptional": false,
+              "followups": [
+                {
+                  "id": "f2_3",
+                  "content": "是谁最先这样叫您的？",
+                  "hint": "",
+                  "answerMode": "text",
+                  "isOptional": false,
+                  "followups": [
+                    {
+                      "id": "f2_4",
+                      "content": "这个称呼有什么特别的故事吗？",
+                      "hint": "",
+                      "answerMode": "text",
+                      "isOptional": false,
+                      "followups": [
+                        {
+                          "id": "f2_5",
+                          "content": "您在家里排行老几？",
+                          "hint": "",
+                          "answerMode": "text",
+                          "isOptional": false,
+                          "followups": [
+                            {
+                              "id": "f2_6",
+                              "content": "您兄弟姐妹一共几个人？",
+                              "hint": "",
+                              "answerMode": "text",
+                              "isOptional": false,
+                              "followups": [
+                                {
+                                  "id": "f2_7",
+                                  "content": "方便说一下您是哪一年出生的吗？这样方便我更好地了解您。",
+                                  "hint": "",
+                                  "answerMode": "text",
+                                  "isOptional": false,
+                                  "followups": []
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "叫我老友就好",
+      "value": "old_friend",
+      "followups": [
+        {
+          "id": "f3_1",
+          "content": "好的，老友。那您平时朋友们也这么叫您吗？",
+          "hint": "",
+          "answerMode": "text",
+          "isOptional": false,
+          "followups": [
+            {
+              "id": "f3_2",
+              "content": "您有很多老朋友吧？",
+              "hint": "",
+              "answerMode": "text",
+              "isOptional": false,
+              "followups": [
+                {
+                  "id": "f3_3",
+                  "content": "您最早的朋友是什么时候认识的？",
+                  "hint": "",
+                  "answerMode": "text",
+                  "isOptional": false,
+                  "followups": [
+                    {
+                      "id": "f3_4",
+                      "content": "您在家里排行老几？",
+                      "hint": "",
+                      "answerMode": "text",
+                      "isOptional": false,
+                      "followups": [
+                        {
+                          "id": "f3_5",
+                          "content": "您兄弟姐妹一共几个人？",
+                          "hint": "",
+                          "answerMode": "text",
+                          "isOptional": false,
+                          "followups": [
+                            {
+                              "id": "f3_6",
+                              "content": "方便说一下您是哪一年出生的吗？这样方便我更好地了解您。",
+                              "hint": "",
+                              "answerMode": "text",
+                              "isOptional": false,
+                              "followups": []
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "暂时先不说这个",
+      "value": "skip",
+      "followups": [
+        {
+          "id": "f4_1",
+          "content": "没关系，那我先叫您一声老师吧。",
+          "hint": "",
+          "answerMode": "text",
+          "isOptional": false,
+          "followups": [
+            {
+              "id": "f4_2",
+              "content": "您在家里排行老几？",
+              "hint": "",
+              "answerMode": "text",
+              "isOptional": false,
+              "followups": [
+                {
+                  "id": "f4_3",
+                  "content": "您兄弟姐妹一共几个人？",
+                  "hint": "",
+                  "answerMode": "text",
+                  "isOptional": false,
+                  "followups": [
+                    {
+                      "id": "f4_4",
+                      "content": "方便说一下您是哪一年出生的吗？这样方便我更好地了解您。",
+                      "hint": "",
+                      "answerMode": "text",
+                      "isOptional": false,
+                      "followups": []
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "followups": {}
+}

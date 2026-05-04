@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>时光留存 · 基础信息</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-main: #FEF9F3;
+      --text-primary: #3D3D3D;
+      --text-secondary: #888888;
+      --color-primary: #D4663D;
+      --color-secondary: #2C5F4F;
+      --border-light: #E8E0D5;
+      --serif: 'Noto Serif SC', serif;
+      --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--sans);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        45deg, transparent, transparent 2px,
+        rgba(139, 111, 71, 0.02) 2px, rgba(139, 111, 71, 0.02) 4px
+      );
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      margin-bottom: 56px;
+      padding-top: 20px;
+    }
+
+    .nav-back {
+      font-size: 15px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      background: none;
+      border: none;
+      padding: 8px 0;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-back:hover { color: var(--color-primary); }
+
+    .header {
+      margin-bottom: 56px;
+    }
+
+    .title {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    .notice {
+      background: #F9F6F0;
+      border-left: 4px solid var(--color-secondary);
+      padding: 12px 16px;
+      margin-bottom: 40px;
+      border-radius: 2px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+    }
+
+    .form-group {
+      margin-bottom: 40px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      font-family: var(--sans);
+      letter-spacing: 0.06em;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 0;
+      border: none;
+      border-bottom: 1px solid var(--border-light);
+      background: transparent;
+      font-size: 18px;
+      color: var(--text-primary);
+      font-family: var(--sans);
+      transition: border-color 0.3s ease;
+      outline: none;
+    }
+
+    .form-group input::placeholder,
+    .form-group select::placeholder {
+      color: var(--text-secondary);
+      opacity: 0.5;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-bottom-color: var(--color-primary);
+    }
+
+    .form-group select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23888888' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0 center;
+      padding-right: 20px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-top: 64px;
+    }
+
+    .btn-next {
+      flex: 1;
+      padding: 16px 0;
+      border: 1px solid var(--color-primary);
+      background: transparent;
+      color: var(--color-primary);
+      font-size: 17px;
+      font-weight: 600;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.3s ease;
+      letter-spacing: 0.12em;
+      min-height: 56px;
+      border-radius: 2px;
+    }
+
+    .btn-next:hover {
+      background: var(--color-primary);
+      color: var(--bg-main);
+    }
+
+    .btn-skip {
+      padding: 16px 20px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: color 0.3s ease;
+      letter-spacing: 0.06em;
+      min-height: 56px;
+    }
+
+    .btn-skip:hover { color: var(--color-secondary); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav">
+      <button class="nav-back" onclick="history.back()">← 返回</button>
+    </div>
+
+    <div class="header">
+      <h1 class="title">完善信息</h1>
+      <p class="subtitle">让我们更了解您</p>
+    </div>
+
+    <div class="notice">
+      以下信息均为选填，您可以跳过或稍后补充。
+    </div>
+
+    <form id="profileForm">
+      <div class="form-group">
+        <label for="name">姓名</label>
+        <input type="text" id="name" placeholder="请输入您的姓名" maxlength="50">
+      </div>
+
+      <div class="form-group">
+        <label for="age">年龄</label>
+        <input type="number" id="age" placeholder="请输入您的年龄" min="1" max="150">
+      </div>
+
+      <div class="form-group">
+        <label for="gender">性别</label>
+        <select id="gender">
+          <option value="">请选择</option>
+          <option value="male">男</option>
+          <option value="female">女</option>
+          <option value="other">其他</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">手机号</label>
+        <input type="tel" id="phone" placeholder="请输入您的手机号" maxlength="11">
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn-next" onclick="handleNext()">下一步</button>
+        <button type="button" class="btn-skip" onclick="handleSkip()">跳过</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    function handleNext() {
+      // 保存表单数据
+      const data = {
+        name: document.getElementById('name').value,
+        age: document.getElementById('age').value,
+        gender: document.getElementById('gender').value,
+        phone: document.getElementById('phone').value
+      };
+      localStorage.setItem('profileData', JSON.stringify(data));
+      window.location.href = 'questionnaire-demo.html';
+    }
+
+    function handleSkip() {
+      window.location.href = 'questionnaire-demo.html';
+    }
+  </script>
+</body>
+</html>
