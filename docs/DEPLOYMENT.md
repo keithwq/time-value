@@ -54,6 +54,13 @@ VITE_API_BASE_URL=http://localhost:5000
 docker-compose up --build
 ```
 
+If startup fails because a local port is already in use, stop the conflicting local process first. The local stack expects these ports to be available:
+
+- `5000` for backend
+- `5174` for frontend
+- `5432` for PostgreSQL
+- `6379` for Redis
+
 ### Local checks
 
 - Frontend: `http://localhost:5174`
@@ -62,6 +69,10 @@ docker-compose up --build
 - Redis: `localhost:6379`
 
 The backend is healthy when `/health` returns `code: 0` and `database: connected`.
+
+### Known local validation failure mode
+
+If `docker-compose up --build` leaves containers in `created` state and reports a port bind error, the most likely cause is an existing local process already listening on `5000` or `5174`. Resolve the port conflict before retrying the stack.
 
 ## Production Preparation
 
@@ -171,6 +182,18 @@ Before release:
 - frontend loads without mixed-content errors
 - login, questionnaire, story generation, and publish flows pass smoke testing
 - backend logs show no startup errors
+
+## Smoke Checklist
+
+- Frontend home page opens successfully
+- `GET /health` returns `code: 0`
+- Login succeeds with a valid test account
+- Questionnaire list loads successfully
+- Questionnaire submission succeeds
+- Story generation succeeds for a completed questionnaire
+- Story detail page loads successfully
+- Publish flow succeeds without server error
+- No repeated 5xx errors appear in backend logs
 
 ## Rollback
 
