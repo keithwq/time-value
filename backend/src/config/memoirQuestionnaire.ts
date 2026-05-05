@@ -161,6 +161,8 @@ function setNodeContent(
   Object.assign(node, overrides);
 }
 
+void setNodeContent;
+
 const fatherImpressionOptions = [
   option('steady', '稳重'),
   option('serious', '严肃'),
@@ -3140,6 +3142,11 @@ function createPostQ1Questions(): MemoirRootQuestion[] {
   ];
 }
 
+void createPostQ1Questions;
+
+/* Legacy post-q1 questionnaire rebuild retired by the version 30
+   questionnaire-experience flow below. Keep this block as historical
+   reference only; do not execute it during module initialization.
 memoirQuestionnaire.version = 25;
 memoirQuestionnaire.questions = [
   memoirQuestionnaire.questions[0],
@@ -3443,6 +3450,7 @@ function polishPostQ1Questions(): void {
 }
 
 polishPostQ1Questions();
+*/
 
 function softText(
   id: string,
