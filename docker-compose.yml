@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
@@ -40,14 +38,13 @@ services:
     dns:
       - 8.8.8.8
       - 8.8.4.4
+    env_file:
+      - ./backend/.env
     environment:
       NODE_ENV: development
       PORT: 5000
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/time_value
       REDIS_URL: redis://redis:6379
-      JWT_SECRET: dev-secret-key-change-in-production
-      JWT_EXPIRES_IN: 24h
-      DEEPSEEK_API_KEY: sk-e8af42940cd64e0880279e4aff6a61fa
     ports:
       - "5000:5000"
     depends_on:
@@ -64,6 +61,8 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
     container_name: time_value_frontend
+    env_file:
+      - ./frontend/.env
     environment:
       VITE_API_BASE_URL: http://localhost:5000
     ports:

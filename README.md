@@ -73,8 +73,8 @@ cp frontend/.env.example frontend/.env
 docker-compose up
 
 # 服务地址
-# 后端 API: http://localhost:3000
-# 前端应用: http://localhost:5173
+# 后端 API: http://localhost:5000
+# 前端应用: http://localhost:5174
 # PostgreSQL: localhost:5432
 # Redis: localhost:6379
 ```
@@ -103,6 +103,7 @@ npm run dev
 - [项目契约](CLAUDE.md) - 编码原则和规范
 - [产品需求](PRD.md) - 产品功能和定位
 - [实施计划](IMPLEMENTATION_PLAN.md) - 分阶段开发计划
+- [部署文档](docs/DEPLOYMENT.md) - 本地验证和生产部署说明
 
 ## 开发规范
 
@@ -131,7 +132,15 @@ npm run dev
 
 ### 生产环境
 
-部署到腾讯云或阿里云，详见 [部署文档](docs/DEPLOYMENT.md)（待完成）
+部署到腾讯云或阿里云，详见 [部署文档](docs/DEPLOYMENT.md)
+
+生产部署示例文件：
+
+- [docker-compose.prod.yml](/D:/Project/time_value/docker-compose.prod.yml)
+- [deploy/nginx.conf](/D:/Project/time_value/deploy/nginx.conf)
+- [deploy/nginx.ssl.conf](/D:/Project/time_value/deploy/nginx.ssl.conf)
+- [backend/.env.production.example](/D:/Project/time_value/backend/.env.production.example)
+- [.env.production.example](/D:/Project/time_value/.env.production.example)
 
 ## 许可证
 
