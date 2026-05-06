@@ -15,6 +15,12 @@ CREATE TABLE users (
   deleted_at TIMESTAMP
 );
 
+-- Monetization phase-one note:
+-- Free generation yields a readable 1200-1500 character draft.
+-- Each user gets one free polish within the free draft length range.
+-- Paid entitlements in phase one are limited to theme_expansion and memoir_expansion.
+-- This branch only defines in-app orders and entitlement activation, not real payment integration.
+
 -- ÈóÆÂç∑Ë°®
 CREATE TABLE questionnaires (
   id SERIAL PRIMARY KEY,
@@ -262,3 +268,61 @@ INSERT INTO questionnaires (title, description, version, questions, is_active) V
   true
 );
 
+
+-- Phase-one monetization schema additions
+CREATE TABLE orders (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  product_code VARCHAR(50) NOT NULL,
+  order_no VARCHAR(64) UNIQUE NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  amount_cents INT NOT NULL,
+  story_id INT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+  payload_json JSONB,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  paid_at TIMESTAMP
+);
+
+CREATE TABLE user_free_benefits (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  benefit_code VARCHAR(50) NOT NULL,
+  story_id INT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+  used_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE user_purchases (
+  id SERIAL PRIMARY KEY,
+  user_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  order_id INT NOT NULL UNIQUE REFERENCES orders(id) ON DELETE CASCADE,
+  product_code VARCHAR(50) NOT NULL,
+  story_id INT NOT NULL REFERENCES stories(id) ON DELETE CASCADE,
+  status VARCHAR(20) NOT NULL DEFAULT 'active',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  consumed_at TIMESTAMP
+);
+
+CREATE INDEX idx_orders_user_id ON orders(user_id);
+CREATE INDEX idx_orders_story_id ON orders(story_id);
+CREATE INDEX idx_orders_status ON orders(status);
+CREATE INDEX idx_orders_product_code ON orders(product_code);
+CREATE INDEX idx_user_free_benefits_user_id ON user_free_benefits(user_id);
+CREATE INDEX idx_user_free_benefits_benefit_code ON user_free_benefits(benefit_code);
+CREATE INDEX idx_user_purchases_user_id ON user_purchases(user_id);
+CREATE INDEX idx_user_purchases_story_id ON user_purchases(story_id);
+CREATE INDEX idx_user_purchases_product_code ON user_purchases(product_code);
+CREATE INDEX idx_user_purchases_status ON user_purchases(status);
+
+COMMENT ON TABLE orders IS '…Ã“µªØ“ª∆⁄∂©µ•±Ì';
+COMMENT ON COLUMN orders.product_code IS '∂©µ•≤˙∆∑¿‡–Õ£∫theme_expansion / memoir_expansion';
+COMMENT ON COLUMN orders.status IS '∂©µ•◊¥Ã¨£∫pending / paid / fulfilled / cancelled / refunded';
+COMMENT ON COLUMN orders.story_id IS 'πÿ¡™π  ¬ ID';
+
+COMMENT ON TABLE user_free_benefits IS '√‚∑—»®“Ê π”√º«¬º';
+COMMENT ON COLUMN user_free_benefits.benefit_code IS '√‚∑—»®“Ê¿‡–Õ£∫free_polish';
+
+COMMENT ON TABLE user_purchases IS '“—π∫»®“Êº«¬º';
+COMMENT ON COLUMN user_purchases.product_code IS '“—π∫»®“Ê¿‡–Õ£∫theme_expansion / memoir_expansion';
+COMMENT ON COLUMN user_purchases.status IS '»®“Ê◊¥Ã¨£∫active / consumed';

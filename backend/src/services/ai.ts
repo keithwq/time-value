@@ -142,6 +142,34 @@ export async function polishText(text: string, style: string): Promise<string> {
   return deepseekRequest(messages, 3000);
 }
 
+export async function expandText(
+  text: string,
+  entitlementType: 'theme_expansion' | 'memoir_expansion',
+  style: string
+): Promise<string> {
+  const scopeGuide =
+    entitlementType === 'theme_expansion'
+      ? '围绕单一主题继续深入扩写，保持内容聚焦，不要写成完整人生总述。'
+      : '扩展为更完整的人生回顾，适当拉开人生阶段感，但仍然只能使用原文已提供信息。';
+
+  const messages: DeepSeekMessage[] = [
+    {
+      role: 'system',
+      content: [
+        '你是一位人物故事编辑，负责在不编造事实的前提下扩写内容。',
+        '只能基于现有文本展开，不得补充原文没有给出的事实、人物、地点和经历。',
+        '扩写后的文字要更完整，但仍要真实、克制、可读。',
+      ].join('\n'),
+    },
+    {
+      role: 'user',
+      content: `请扩写下面的故事。要求：${scopeGuide} 同时保持“${style}”语气。\n\n原文：\n${text}`,
+    },
+  ];
+
+  return deepseekRequest(messages, 3500);
+}
+
 export async function generateStoryFragment(
   themeId: string,
   currentAnswer: Record<string, any>,
