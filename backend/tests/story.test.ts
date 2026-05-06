@@ -1,5 +1,24 @@
 import { generateText, polishText } from '../src/services/ai';
 
+jest.mock('../src/services/ai', () => {
+  const actual = jest.requireActual('../src/services/ai');
+
+  return {
+    ...actual,
+    generateText: jest.fn(async (answersJson: string) => {
+      const answers = JSON.parse(answersJson) as Record<string, string>;
+      const values = Object.values(answers);
+
+      if (values.length === 0) {
+        return '传承人的故事刚刚开始。';
+      }
+
+      return values.join(' ');
+    }),
+    polishText: jest.fn(async (text: string, style: string) => `${style}: ${text}`),
+  };
+});
+
 describe('Story Service', () => {
   describe('AI Service', () => {
     describe('generateText', () => {

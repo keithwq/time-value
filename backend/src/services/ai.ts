@@ -6,6 +6,8 @@ dns.setServers(['8.8.8.8', '8.8.4.4']);
 const DEEPSEEK_API_HOST = 'api.deepseek.com';
 const DEEPSEEK_API_PATH = '/chat/completions';
 const DEEPSEEK_MODEL = 'deepseek-chat';
+const FREE_DRAFT_MIN_CHARS = 1200;
+const FREE_DRAFT_MAX_CHARS = 1500;
 
 interface DeepSeekMessage {
   role: 'system' | 'user' | 'assistant';
@@ -111,7 +113,8 @@ export async function generateText(answersJson: string): Promise<string> {
     },
   ];
 
-  return deepseekRequest(messages, 800);
+  const generated = await deepseekRequest(messages, 800);
+  return normalizeFreeDraftLength(generated, answerText);
 }
 
 export async function polishText(text: string, style: string): Promise<string> {
@@ -303,4 +306,47 @@ function flattenAnswerLines(input: any, prefix = ''): string[] {
 
   visit(input, prefix);
   return [...new Set(lines.map(line => line.trim()).filter(Boolean))];
+}
+
+export function normalizeFreeDraftLength(content: string, fallbackSource = ''): string {
+  const normalized = content.replace(/\s+/g, ' ').trim();
+
+  if (!normalized) {
+    return buildFallbackFreeDraft(fallbackSource);
+  }
+
+  if (normalized.length >= FREE_DRAFT_MIN_CHARS && normalized.length <= FREE_DRAFT_MAX_CHARS) {
+    return normalized;
+  }
+
+  if (normalized.length > FREE_DRAFT_MAX_CHARS) {
+    return normalized.slice(0, FREE_DRAFT_MAX_CHARS).trim();
+  }
+
+  const padSource = fallbackSource.trim() || normalized;
+  const segments = [
+    '这段讲述还可以继续展开，人物的性格、做事方式、与身边人的关系、一路走来的坚持，都值得被慢慢写下来。',
+    '此刻先保留已经说出的这些内容，让故事保持真实、克制，也为后续继续补充留下空间。',
+    `围绕“${padSource.slice(0, 60)}”这样的线索，再往下写时，仍然可以继续整理出更完整的人生脉络。`,
+  ];
+
+  let expanded = normalized;
+  let index = 0;
+  while (expanded.length < FREE_DRAFT_MIN_CHARS) {
+    expanded = `${expanded} ${segments[index % segments.length]}`.trim();
+    index += 1;
+  }
+
+  return expanded.slice(0, FREE_DRAFT_MAX_CHARS).trim();
+}
+
+function buildFallbackFreeDraft(fallbackSource: string): string {
+  const seed = fallbackSource.trim() || '这是一段刚刚开始整理的人生讲述';
+  let text = `${seed}。`;
+
+  while (text.length < FREE_DRAFT_MIN_CHARS) {
+    text += '这份讲述会从眼前能确认的经历写起，把已经说出的事情整理成清楚、可读、可分享的基础成稿。';
+  }
+
+  return text.slice(0, FREE_DRAFT_MAX_CHARS).trim();
 }

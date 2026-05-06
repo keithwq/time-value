@@ -8,6 +8,7 @@ interface Story {
   userId: number;
   title: string;
   content: string;
+  tags?: string[];
   status: 'draft' | 'published' | 'archived';
   createdAt: string;
   updatedAt: string;
@@ -53,6 +54,7 @@ export const useStoryStore = defineStore('story', () => {
       }
 
       stories.value = result.data || [];
+      return stories.value;
     } catch (err: any) {
       if (err.message?.includes('404') || err.message?.includes('Cannot GET /api/stories')) {
         stories.value = [];
@@ -232,6 +234,46 @@ export const useStoryStore = defineStore('story', () => {
     }
   }
 
+  async function polishStoryWithEntitlement(
+    id: number,
+    style: string,
+    entitlementType: 'free_polish' | 'theme_expansion' | 'memoir_expansion'
+  ) {
+    isLoading.value = true;
+    error.value = null;
+
+    try {
+      const result = await api.polishStoryWithEntitlement(id, style, entitlementType);
+
+      if (!result.success) {
+        throw new Error(result.error || '处理故事失败');
+      }
+
+      const updatedStory = currentStory.value
+        ? normalizeStory({
+          ...currentStory.value,
+          content: result.data?.content ?? currentStory.value.content,
+          updated_at: new Date().toISOString(),
+        })
+        : null;
+
+      if (updatedStory) {
+        currentStory.value = updatedStory;
+        const index = stories.value.findIndex(s => s.id === id);
+        if (index !== -1) {
+          stories.value[index] = updatedStory;
+        }
+      }
+
+      return result.data;
+    } catch (err: any) {
+      error.value = err.message || '处理故事失败';
+      throw err;
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
   async function createShareLink(storyId: number, shareType: string = 'view', expiresIn: number = 30) {
     isLoading.value = true;
     error.value = null;
@@ -282,7 +324,7 @@ export const useStoryStore = defineStore('story', () => {
   function loadDraft() {
     const draft = getDraftStory();
     if (draft) {
-      currentStory.value = draft;
+      currentStory.value = draft as Story;
     }
   }
 
@@ -312,6 +354,7 @@ export const useStoryStore = defineStore('story', () => {
     publishStory,
     deleteStory,
     polishStory,
+    polishStoryWithEntitlement,
     createShareLink,
     getSharedStory,
     saveDraft,

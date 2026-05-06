@@ -1,19 +1,10 @@
 <template>
   <div class="page-wrapper">
-    <!-- Header -->
-    <Header
-      title="生成结果"
-      :showBack="true"
-      @back="handleBack"
-    />
-
-    <!-- Loading -->
+    <Header title="生成结果" :showBack="true" @back="handleBack" />
     <Loading :visible="isLoading" message="加载中..." />
 
-    <!-- Main Content -->
     <main class="page-content">
       <div v-if="currentStory" class="result-container">
-        <!-- Story Title -->
         <div class="story-header">
           <h1 class="story-title">{{ currentStory.title }}</h1>
           <p class="story-meta">
@@ -24,14 +15,27 @@
           </p>
         </div>
 
-        <!-- Story Content -->
+        <section class="benefit-panel">
+          <div class="benefit-card">
+            <div class="benefit-label">免费润色</div>
+            <div class="benefit-value">{{ freePolishStatusText }}</div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-label">主题深写</div>
+            <div class="benefit-value">{{ hasThemeExpansion ? '已解锁' : '可购买解锁' }}</div>
+          </div>
+          <div class="benefit-card">
+            <div class="benefit-label">人生回顾</div>
+            <div class="benefit-value">{{ hasMemoirExpansion ? '已解锁' : '可购买解锁' }}</div>
+          </div>
+        </section>
+
         <div class="story-content">
-          <p v-for="(paragraph, index) in currentStory.content.split('\n')" :key="index" class="paragraph">
+          <p v-for="(paragraph, index) in contentParagraphs" :key="index" class="paragraph">
             {{ paragraph }}
           </p>
         </div>
 
-        <!-- Story Stats -->
         <div class="story-stats">
           <div class="stat-item">
             <span class="stat-label">字数</span>
@@ -39,43 +43,40 @@
           </div>
           <div class="stat-item">
             <span class="stat-label">阅读时间</span>
-            <span class="stat-value">{{ estimateReadTime }}分钟</span>
+            <span class="stat-value">{{ estimateReadTime }} 分钟</span>
           </div>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="action-buttons">
-          <button class="button button-secondary" @click="handlePolish">
-            润色
+        <div class="action-grid">
+          <button class="button button-secondary" :disabled="!canUseFreePolish" @click="handleFreePolish">
+            {{ canUseFreePolish ? '免费润色一次' : '免费润色已用完' }}
           </button>
-          <button class="button button-secondary" @click="handleEdit">
-            编辑
+          <button class="button button-secondary" @click="handleEdit">编辑</button>
+          <button class="button button-secondary" @click="handleBackToQuestions">返回题目</button>
+        </div>
+
+        <div class="upgrade-grid">
+          <button class="button button-primary" @click="handleThemeExpansion">
+            {{ hasThemeExpansion ? '使用主题深写' : '购买主题深写' }}
           </button>
-          <button class="button button-secondary" @click="handleBackToQuestions">
-            返回题目
+          <button class="button button-primary" @click="handleMemoirExpansion">
+            {{ hasMemoirExpansion ? '使用人生回顾' : '购买人生回顾' }}
           </button>
         </div>
 
         <div class="action-buttons">
-          <button class="button button-primary" @click="handlePublishAndShare">
-            发布与分享
-          </button>
+          <button class="button button-primary" @click="handlePublishAndShare">发布与分享</button>
         </div>
 
-        <!-- Error Message -->
         <p v-if="formError" class="form-error-message">{{ formError }}</p>
       </div>
 
-      <!-- Empty State -->
       <div v-else class="empty-state">
         <p>暂无故事</p>
-        <button class="button button-primary" @click="handleBack">
-          返回
-        </button>
+        <button class="button button-primary" @click="handleBack">返回</button>
       </div>
     </main>
 
-    <!-- Modal -->
     <Modal
       :visible="showModal"
       title="提示"
@@ -89,28 +90,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
-import { useRouter, useRoute } from 'vue-router';
+import { computed, onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import Header from '@/components/common/Header.vue';
 import Loading from '@/components/common/Loading.vue';
 import Modal from '@/components/common/Modal.vue';
-import { useStoryStore } from '@/stores/story';
 import { useAuthStore } from '@/stores/auth';
+import { useBillingStore } from '@/stores/billing';
+import { useStoryStore } from '@/stores/story';
 import { formatDate } from '@/utils/format';
 
 interface Story {
-  id: string;
+  id: number;
   title: string;
   content: string;
   status: string;
   createdAt: string;
-  updatedAt: string;
 }
 
 const router = useRouter();
 const route = useRoute();
-const storyStore = useStoryStore();
 const authStore = useAuthStore();
+const storyStore = useStoryStore();
+const billingStore = useBillingStore();
 
 const isLoading = ref(false);
 const formError = ref('');
@@ -118,12 +120,34 @@ const showModal = ref(false);
 const modalContent = ref('');
 
 const currentStory = computed(() => storyStore.currentStory as Story | null);
-
+const entitlementSummary = computed(() => billingStore.summary);
+const contentParagraphs = computed(() =>
+  currentStory.value?.content?.split('\n').filter(item => item.trim()) || []
+);
 const estimateReadTime = computed(() => {
   if (!currentStory.value) return 0;
-  // Assume 200 words per minute
-  const wordCount = currentStory.value.content.length;
-  return Math.max(1, Math.ceil(wordCount / 200));
+  return Math.max(1, Math.ceil(currentStory.value.content.length / 200));
+});
+const canUseFreePolish = computed(() => {
+  if (!currentStory.value) return false;
+
+  return (
+    entitlementSummary.value.free_polish.available &&
+    currentStory.value.content.length <= entitlementSummary.value.free_polish.max_story_chars
+  );
+});
+const freePolishStatusText = computed(() => {
+  if (canUseFreePolish.value) return '可用 1 次';
+  if (entitlementSummary.value.free_polish.used) return '已使用';
+  return '仅限免费稿长度';
+});
+const hasThemeExpansion = computed(() => {
+  if (!currentStory.value) return false;
+  return billingStore.hasActiveEntitlement(currentStory.value.id, 'theme_expansion');
+});
+const hasMemoirExpansion = computed(() => {
+  if (!currentStory.value) return false;
+  return billingStore.hasActiveEntitlement(currentStory.value.id, 'memoir_expansion');
 });
 
 onMounted(async () => {
@@ -132,7 +156,7 @@ onMounted(async () => {
     return;
   }
 
-  const storyId = route.params.id as string;
+  const storyId = Number(route.params.id);
   if (!storyId) {
     formError.value = '故事ID不存在';
     return;
@@ -140,10 +164,9 @@ onMounted(async () => {
 
   isLoading.value = true;
   try {
-    await storyStore.fetchStory(storyId);
+    await Promise.all([storyStore.fetchStory(storyId), billingStore.fetchEntitlements()]);
   } catch (error) {
-    const message = error instanceof Error ? error.message : '加载故事失败';
-    formError.value = message;
+    formError.value = error instanceof Error ? error.message : '加载失败';
   } finally {
     isLoading.value = false;
   }
@@ -155,13 +178,72 @@ function getStatusLabel(status: string): string {
     published: '已发布',
     archived: '已归档',
   };
+
   return labels[status] || status;
 }
 
-async function handlePolish() {
+async function handleFreePolish() {
+  if (!currentStory.value || !canUseFreePolish.value) return;
+  await handleStoryUpgrade('free_polish', '基础润色');
+}
+
+async function handleThemeExpansion() {
   if (!currentStory.value) return;
-  modalContent.value = '请选择润色风格';
-  showModal.value = true;
+  if (!hasThemeExpansion.value) {
+    await purchaseEntitlement('theme_expansion', '主题深写');
+    return;
+  }
+
+  await handleStoryUpgrade('theme_expansion', '主题深写');
+}
+
+async function handleMemoirExpansion() {
+  if (!currentStory.value) return;
+  if (!hasMemoirExpansion.value) {
+    await purchaseEntitlement('memoir_expansion', '人生回顾');
+    return;
+  }
+
+  await handleStoryUpgrade('memoir_expansion', '人生回顾');
+}
+
+async function purchaseEntitlement(
+  productCode: 'theme_expansion' | 'memoir_expansion',
+  label: string
+) {
+  if (!currentStory.value) return;
+
+  isLoading.value = true;
+  formError.value = '';
+  try {
+    await billingStore.purchaseAndActivate(currentStory.value.id, productCode);
+    modalContent.value = `${label}已解锁，可以立即使用。`;
+    showModal.value = true;
+  } catch (error) {
+    formError.value = error instanceof Error ? error.message : '购买失败';
+  } finally {
+    isLoading.value = false;
+  }
+}
+
+async function handleStoryUpgrade(
+  entitlementType: 'free_polish' | 'theme_expansion' | 'memoir_expansion',
+  style: string
+) {
+  if (!currentStory.value) return;
+
+  isLoading.value = true;
+  formError.value = '';
+  try {
+    await storyStore.polishStoryWithEntitlement(currentStory.value.id, style, entitlementType);
+    await billingStore.fetchEntitlements();
+    modalContent.value = `${style}已完成。`;
+    showModal.value = true;
+  } catch (error) {
+    formError.value = error instanceof Error ? error.message : '处理失败';
+  } finally {
+    isLoading.value = false;
+  }
 }
 
 function handleEdit() {
@@ -169,25 +251,23 @@ function handleEdit() {
   router.push(`/edit/${currentStory.value.id}`);
 }
 
+function handleBackToQuestions() {
+  router.push('/questionnaire');
+}
+
 async function handlePublishAndShare() {
   if (!currentStory.value) return;
 
   isLoading.value = true;
+  formError.value = '';
   try {
     await storyStore.publishStory(currentStory.value.id);
-    // 发布后跳转到分享页
     router.push(`/share/${currentStory.value.id}`);
   } catch (error) {
-    const message = error instanceof Error ? error.message : '发布失败';
-    formError.value = message;
+    formError.value = error instanceof Error ? error.message : '发布失败';
   } finally {
     isLoading.value = false;
   }
-}
-
-function handleBackToQuestions() {
-  // 返回问卷页面
-  router.push('/questionnaire');
 }
 
 function handleBack() {
@@ -202,7 +282,7 @@ function handleModalConfirm() {
 <style scoped>
 .page-wrapper {
   min-height: 100vh;
-  background: var(--bg-main, #FEF9F3);
+  background: var(--bg-main, #fef9f3);
   display: flex;
   flex-direction: column;
 }
@@ -214,11 +294,11 @@ function handleModalConfirm() {
 }
 
 .result-container {
-  max-width: 600px;
+  max-width: 680px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 24px;
 }
 
 .story-header {
@@ -231,7 +311,7 @@ function handleModalConfirm() {
   font-family: var(--serif, 'Noto Serif SC', serif);
   font-size: 28px;
   font-weight: 600;
-  color: var(--text-primary, #3D3D3D);
+  color: var(--text-primary, #3d3d3d);
   margin: 0;
   letter-spacing: 0.02em;
   line-height: 1.6;
@@ -254,18 +334,43 @@ function handleModalConfirm() {
 }
 
 .status-draft {
-  background: #F0F0F0;
-  color: #666;
+  background: #f0f0f0;
+  color: #666666;
 }
 
 .status-published {
-  background: #E8F5E9;
-  color: #2E7D32;
+  background: #e8f5e9;
+  color: #2e7d32;
 }
 
 .status-archived {
-  background: #F5F5F5;
-  color: #999;
+  background: #f5f5f5;
+  color: #999999;
+}
+
+.benefit-panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.benefit-card {
+  padding: 16px;
+  border: 1px solid rgba(212, 102, 61, 0.2);
+  background: linear-gradient(135deg, rgba(212, 102, 61, 0.08), rgba(212, 102, 61, 0.02));
+  border-radius: 6px;
+}
+
+.benefit-label {
+  font-size: 12px;
+  color: var(--text-secondary, #888888);
+  margin-bottom: 6px;
+}
+
+.benefit-value {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-primary, #d4663d);
 }
 
 .story-content {
@@ -276,7 +381,7 @@ function handleModalConfirm() {
 
 .paragraph {
   font-size: 16px;
-  color: var(--text-primary, #3D3D3D);
+  color: var(--text-primary, #3d3d3d);
   margin: 0;
   line-height: 1.8;
   letter-spacing: 0.02em;
@@ -305,9 +410,11 @@ function handleModalConfirm() {
 .stat-value {
   font-size: 18px;
   font-weight: 600;
-  color: var(--color-primary, #D4663D);
+  color: var(--color-primary, #d4663d);
 }
 
+.action-grid,
+.upgrade-grid,
 .action-buttons {
   display: flex;
   gap: 12px;
@@ -316,81 +423,44 @@ function handleModalConfirm() {
 .button {
   flex: 1;
   padding: 12px 16px;
-  border: 1px solid var(--color-primary, #D4663D);
+  border: 1px solid var(--color-primary, #d4663d);
   font-size: 14px;
   font-weight: 600;
-  font-family: var(--sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif);
   cursor: pointer;
   transition: all 0.3s ease;
   border-radius: 2px;
-  min-height: 44px;
+  min-height: 48px;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .button-primary {
-  background: var(--color-primary, #D4663D);
-  color: var(--bg-main, #FEF9F3);
+  background: var(--color-primary, #d4663d);
+  color: var(--bg-main, #fef9f3);
 }
 
-.button-primary:hover {
+.button-primary:hover:not(:disabled) {
   background: transparent;
-  color: var(--color-primary, #D4663D);
+  color: var(--color-primary, #d4663d);
 }
 
 .button-secondary {
   background: transparent;
-  color: var(--color-primary, #D4663D);
+  color: var(--color-primary, #d4663d);
 }
 
-.button-secondary:hover {
-  background: var(--color-primary, #D4663D);
-  color: var(--bg-main, #FEF9F3);
-}
-
-.share-section {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  border: 1px solid var(--border-light, #E8E0D5);
-  border-radius: 4px;
-}
-
-.share-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-primary, #3D3D3D);
-  margin: 0;
-}
-
-.share-buttons {
-  display: flex;
-  gap: 12px;
-}
-
-.share-button {
-  flex: 1;
-  padding: 8px 12px;
-  border: 1px solid var(--border-light, #E8E0D5);
-  background: transparent;
-  color: var(--text-primary, #3D3D3D);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  border-radius: 2px;
-  min-height: 40px;
-}
-
-.share-button:hover {
-  border-color: var(--color-primary, #D4663D);
-  color: var(--color-primary, #D4663D);
+.button-secondary:hover:not(:disabled) {
+  background: var(--color-primary, #d4663d);
+  color: var(--bg-main, #fef9f3);
 }
 
 .form-error-message {
-  font-size: 12px;
-  color: #E74C3C;
+  font-size: 13px;
+  color: #e74c3c;
   margin: 0;
-  letter-spacing: 0.02em;
   text-align: center;
 }
 
@@ -403,31 +473,23 @@ function handleModalConfirm() {
   align-items: center;
 }
 
-.empty-state p {
-  font-size: 16px;
-  color: var(--text-secondary, #888888);
-  margin: 0;
-}
-
 @media (max-width: 480px) {
   .page-content {
-    padding: 16px 16px;
-  }
-
-  .result-container {
-    gap: 24px;
+    padding: 16px;
   }
 
   .story-title {
     font-size: 24px;
   }
 
-  .action-buttons {
-    flex-direction: column;
+  .benefit-panel {
+    grid-template-columns: 1fr;
   }
 
-  .button {
-    width: 100%;
+  .action-grid,
+  .upgrade-grid,
+  .action-buttons {
+    flex-direction: column;
   }
 }
 </style>
