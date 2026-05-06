@@ -5,131 +5,133 @@
         <span class="back-icon">←</span>
         <span>返回</span>
       </button>
-      <h1 class="questionnaire-title">您的故事</h1>
-      <div class="progress-info">{{ currentThemeIndex + 1 }}/{{ totalThemes }}</div>
+      <h1 class="questionnaire-title">口述采访</h1>
+      <div class="progress-info">{{ store.answeredCount }}/{{ store.totalCount }}</div>
     </div>
 
     <div class="progress-bar-container">
-      <div class="progress-bar" :style="{ width: progressPercent + '%' }"></div>
+      <div class="progress-bar" :style="{ width: store.progress + '%' }"></div>
     </div>
 
     <div class="questionnaire-content">
-      <div class="interviewer-banner">
-        <div class="interviewer-badge">{{ interviewer.icon }}</div>
-        <div class="interviewer-copy">
-          <p class="interviewer-name">{{ interviewer.name }}</p>
-          <p class="interviewer-intro">{{ interviewer.intro }}</p>
-          <p class="interviewer-detail">{{ interviewer.introDetail }}</p>
+      <aside class="side-panel">
+        <div class="interviewer-banner">
+          <div class="interviewer-badge">{{ interviewer.icon }}</div>
+          <div class="interviewer-copy">
+            <p class="interviewer-name">{{ interviewer.name }}</p>
+            <p class="interviewer-intro">{{ interviewer.intro }}</p>
+            <p class="interviewer-detail">{{ interviewer.introDetail }}</p>
+          </div>
         </div>
-      </div>
 
-      <div class="interviewer-choice-card" aria-label="选择采访人">
-        <div class="interviewer-choice-copy">
+        <div class="interviewer-choice-card" aria-label="选择采访人">
           <p class="interviewer-choice-kicker">今天谁陪您聊</p>
-          <p class="interviewer-choice-note">
-            四位问的事情一样，只是说话的方式不一样。您觉得谁听着舒服，就让谁陪您慢慢说。
-          </p>
-        </div>
-        <div class="interviewer-choice-list">
-          <button
-            v-for="profile in interviewerProfiles"
-            :key="profile.id"
-            class="interviewer-choice-button"
-            :class="{ active: profile.id === interviewerId }"
-            type="button"
-            @click="selectInterviewer(profile.id)"
-          >
-            <span class="choice-icon">{{ profile.icon }}</span>
-            <span class="choice-main">
-              <span class="choice-name">{{ profile.name }}</span>
-              <span class="choice-style">{{ profile.style }}</span>
-            </span>
-          </button>
-        </div>
-      </div>
-
-      <div v-if="resumeNotice" class="resume-notice">
-        <p class="resume-title">上次聊到这里了</p>
-        <p class="resume-text">{{ resumeNotice }}</p>
-      </div>
-
-      <div class="stage-preview-card">
-        <div class="stage-preview-header">
-          <div>
-            <p class="stage-preview-kicker">您的阶段性成果</p>
-            <h2 class="stage-preview-title">刚才聊出的内容，会先放在这里</h2>
-            <p class="stage-preview-note">不用等全部聊完，想看时随时看一眼。</p>
-          </div>
-          <button class="stage-preview-toggle" @click="showStagePreview = !showStagePreview">
-            {{ showStagePreview ? '先收起来' : '看看现在有了什么' }}
-          </button>
-        </div>
-        <div v-if="showStagePreview" class="stage-preview-body">
-          <p v-if="stagePreviewItems.length === 0" class="stage-preview-empty">
-            现在还只是刚开头。您说下第一点以后，我会先替您放在这里，方便您随时回头看。
-          </p>
-          <div
-            v-for="item in stagePreviewItems"
-            :key="item.id"
-            class="stage-preview-item"
-          >
-            <span class="stage-preview-item-title">{{ item.title }}</span>
-            <span class="stage-preview-item-text">{{ item.text }}</span>
+          <div class="interviewer-choice-list">
+            <button
+              v-for="profile in interviewerProfiles"
+              :key="profile.id"
+              class="interviewer-choice-button"
+              :class="{ active: profile.id === store.interviewerId }"
+              type="button"
+              @click="selectInterviewer(profile.id)"
+            >
+              <span class="choice-icon">{{ profile.icon }}</span>
+              <span class="choice-main">
+                <span class="choice-name">{{ profile.name }}</span>
+                <span class="choice-style">{{ profile.style }}</span>
+              </span>
+            </button>
           </div>
         </div>
-      </div>
 
-      <div v-if="currentTheme" class="theme-card">
-        <div class="theme-header">
+        <div class="stage-preview-card">
+          <div class="stage-preview-header">
+            <div>
+              <p class="stage-preview-kicker">阶段性成果</p>
+              <h2 class="stage-preview-title">刚才聊出的内容，会先放在这里</h2>
+            </div>
+            <button class="stage-preview-toggle" @click="openStageDrawer">
+              看看现在写出了什么
+            </button>
+          </div>
+
+          <div class="stage-preview-body">
+            <p v-if="store.stagePreviewItems.length === 0" class="stage-preview-empty">
+              现在还只是刚开头。您说下第一点以后，我会先替您放在这里。
+            </p>
+            <div
+              v-for="item in store.stagePreviewItems"
+              :key="item.id"
+              class="stage-preview-item"
+            >
+              <span class="stage-preview-item-title">{{ item.title }}</span>
+              <span class="stage-preview-item-text">{{ item.text }}</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="chat-panel">
+        <div v-if="store.resumeNotice" class="resume-notice">
+          {{ store.resumeNotice }}
+        </div>
+
+        <div class="theme-card" v-if="currentTheme">
           <span class="theme-icon">{{ currentTheme.icon }}</span>
-          <div class="theme-info">
+          <div class="theme-copy">
+            <p class="theme-kicker">当前主题</p>
             <h2 class="theme-title">{{ currentTheme.theme }}</h2>
             <p class="theme-description">{{ currentTheme.description }}</p>
           </div>
         </div>
 
-        <div class="theme-questions">
+        <div class="chat-stream">
+          <article
+            v-for="message in store.messages"
+            :key="message.id"
+            class="chat-bubble"
+            :class="[`role-${message.role}`, `kind-${message.kind}`]"
+          >
+            <p class="bubble-text">{{ message.text }}</p>
+          </article>
+        </div>
+
+        <div v-if="currentQuestion" class="composer-card">
+          <div class="current-question">
+            <p class="current-question-kicker">现在聊这一步</p>
+            <h3 class="current-question-title">{{ currentQuestion.content }}</h3>
+            <p v-if="currentQuestion.hint" class="current-question-hint">{{ currentQuestion.hint }}</p>
+          </div>
+
           <NestedQuestion
-            v-if="currentQuestion"
             :question="currentQuestion"
-            :answer="currentAnswer"
+            :answer="editableAnswer"
             @update="handleAnswerUpdate"
           />
-        </div>
 
-        <div v-if="acknowledgementMessage" class="acknowledgement-panel">
-          <p class="acknowledgement-text">{{ acknowledgementMessage }}</p>
-          <p class="acknowledgement-next">{{ continueMessage }}</p>
-        </div>
-
-        <div class="encouragement-panel">
           <p class="encouragement-text">{{ encouragementMessage }}</p>
-          <p class="encouragement-subtext">{{ leaveFriendlyMessage }}</p>
+          <p class="encouragement-subtext">{{ interviewer.leaveFriendlyTemplate(store.answeredCount) }}</p>
+
+          <div class="theme-actions">
+            <button
+              v-if="store.canGoPrevious"
+              class="action-btn secondary-btn"
+              @click="store.goToPreviousQuestion()"
+            >
+              回到刚才那段
+            </button>
+            <button
+              class="action-btn primary-btn"
+              :disabled="submitting || !hasCurrentAnswer"
+              @click="submitCurrentAnswer"
+            >
+              {{ submitting ? '整理中...' : store.isLastTheme ? '先整理成文' : '聊好了，继续' }}
+            </button>
+          </div>
         </div>
 
-        <div class="theme-actions">
-          <button
-            v-if="canGoToPrevious"
-            class="action-btn secondary-btn"
-            @click="goToPreviousQuestion"
-          >
-            回到刚才那段
-          </button>
-          <button
-            class="action-btn primary-btn"
-            @click="goToNextQuestion"
-          >
-            {{ isLastQuestion ? '先整理成文' : '聊好了，继续' }}
-          </button>
-        </div>
-      </div>
-
-      <div v-if="isLoading" class="loading-overlay">
-        <div class="loading-spinner"></div>
-        <p>正在准备采访内容...</p>
-      </div>
-
-      <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
+        <p v-if="errorMessage" class="error-message">{{ errorMessage }}</p>
+      </main>
     </div>
 
     <Modal
@@ -144,16 +146,6 @@
       @update:visible="showLeaveModal = $event"
     />
 
-    <button
-      v-if="!showStageDrawer && !showLeaveModal"
-      class="stage-floating-button"
-      type="button"
-      @click="openStageDrawer"
-    >
-      <span class="floating-button-title">看看写出的小样</span>
-      <span class="floating-button-count">{{ stagePreviewItems.length }} 段</span>
-    </button>
-
     <div
       v-if="showStageDrawer"
       class="stage-drawer-overlay"
@@ -162,7 +154,7 @@
       <div class="stage-drawer" @click.stop>
         <div class="stage-drawer-header">
           <div>
-            <p class="stage-drawer-kicker">您的阶段性成果</p>
+            <p class="stage-drawer-kicker">阶段性成果</p>
             <h2 class="stage-drawer-title">先看看已经写出的样子</h2>
           </div>
           <button class="stage-drawer-close" type="button" @click="showStageDrawer = false">
@@ -171,24 +163,22 @@
         </div>
 
         <div class="stage-drawer-body">
-          <p v-if="stagePreviewItems.length === 0" class="stage-preview-empty">
-            现在还只是刚开头。等您说下第一点，我就会先替您放在这里，您随时都能回来看看。
-          </p>
-          <div v-else class="stage-sample-card">
+          <div v-if="store.stagePreviewItems.length > 0" class="stage-sample-card">
             <p class="stage-sample-label">DeepSeek 已经先替您写了一小段</p>
-            <p v-if="isGeneratingStageSample" class="stage-sample-loading">
+            <p v-if="store.isGeneratingStageSample" class="stage-sample-loading">
               正在把刚才聊出的内容写成一小段，稍等一下就好。
             </p>
-            <p v-else-if="stageSampleError" class="stage-sample-error">
-              {{ stageSampleError }}
+            <p v-else-if="store.stageSampleError" class="stage-sample-error">
+              {{ store.stageSampleError }}
             </p>
-            <p v-else class="stage-sample-text">{{ stageSampleText }}</p>
+            <p v-else class="stage-sample-text">{{ store.stageSampleText }}</p>
           </div>
-          <p v-if="stagePreviewItems.length > 0" class="stage-source-title">
-            这段小样来自刚才这些内容
+
+          <p v-if="store.stagePreviewItems.length === 0" class="stage-preview-empty">
+            现在还只是刚开头。等您说下第一点，我就会先替您放在这里。
           </p>
           <div
-            v-for="item in stagePreviewItems"
+            v-for="item in store.stagePreviewItems"
             :key="`drawer_${item.id}`"
             class="stage-preview-item"
           >
@@ -202,131 +192,90 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router';
-import Modal from '@/components/common/Modal.vue';
 import NestedQuestion from '@/components/question/NestedQuestion.vue';
-import {
-  applyInterviewerVoice,
-  defaultInterviewerId,
-  getInterviewerProfile,
-  interviewerProfiles,
-} from '@/config/interviewers';
-import type { NestedQuestion as QuestionType, ThemeQuestion } from '@/data/question-templates';
-import * as api from '@/services/api';
+import Modal from '@/components/common/Modal.vue';
+import { interviewerProfiles } from '@/config/interviewers';
+import { useQuestionnaireStore } from '@/stores/questionnaire';
 
 const router = useRouter();
 const route = useRoute();
-const ANSWER_STORAGE_KEY = 'questionnaire_answers';
-const SESSION_STORAGE_KEY = 'questionnaire_session_meta';
-const interviewerId = ref<string>(defaultInterviewerId);
-const questionnaireVersion = ref('');
+const store = useQuestionnaireStore();
 
-const rawQuestions = ref<any[]>([]);
-const questionTemplates = ref<ThemeQuestion[]>([]);
-const currentThemeIndex = ref(0);
-const currentQuestionIndex = ref(0);
-const allAnswers = ref<Record<string, any>>({});
-const isLoading = ref(false);
-const errorMessage = ref('');
-const resumeNotice = ref('');
+const editableAnswer = ref<any>({
+  selectedOptions: [],
+  customValue: '',
+  textDetail: '',
+  nestedAnswers: {},
+});
 const showLeaveModal = ref(false);
-const showStagePreview = ref(true);
 const showStageDrawer = ref(false);
-const isGeneratingStageSample = ref(false);
-const stageSampleText = ref('');
-const stageSampleError = ref('');
-const lastStageSampleKey = ref('');
 const pendingRoute = ref<string | null>(null);
 const allowRouteLeave = ref(false);
-const questionHistory = ref<Array<{ themeIndex: number; questionIndex: number }>>([]);
-let autoSaveTimer: ReturnType<typeof setInterval> | null = null;
+const submitting = ref(false);
+const errorMessage = ref('');
 let beforeUnloadHandler: ((event: BeforeUnloadEvent) => void) | null = null;
 
-const interviewer = computed(() => getInterviewerProfile(interviewerId.value));
+const interviewer = computed(() => store.interviewer);
+const currentTheme = computed(() => store.currentTheme);
+const currentQuestion = computed(() => store.currentQuestion);
 
-function convertDbQuestionToComponent(dbQuestion: any): QuestionType {
-  const question: QuestionType = {
-    id: dbQuestion.id,
-    content: dbQuestion.content,
-    hint: dbQuestion.hint,
-    type: dbQuestion.answerMode === 'single'
-      ? 'single'
-      : dbQuestion.answerMode === 'multi'
-        ? 'multi'
-        : dbQuestion.answerMode === 'text'
-          ? 'text'
-          : 'hybrid',
-    required: false,
-    canSkip: dbQuestion.canSkip === true,
-    maxLength: dbQuestion.maxLength || 2000,
-    inputKind: dbQuestion.inputKind || 'long',
-    placeholder: dbQuestion.placeholder || interviewer.value.textPlaceholder,
-  };
+const encouragementMessage = computed(() => {
+  const count = store.answeredCount;
+  const messages = interviewer.value.encouragementMessages;
 
-  if (dbQuestion.options?.length) {
-    question.options = dbQuestion.options.map((opt: any) => ({
-      id: opt.id || opt.value,
-      label: opt.label,
-      value: opt.value,
-      followUpQuestions: opt.followUpQuestions?.map((child: any) =>
-        convertDbQuestionToComponent(child)
-      ),
-    }));
+  if (count <= 0) return messages[0];
+  if (count <= 3) return messages[1];
+  if (count <= 8) return messages[2];
+  if (count <= 12) return messages[3];
+  if (count <= 16) return messages[4];
+  return messages[5];
+});
+
+const leaveModalContent = computed(() => {
+  return interviewer.value.leaveModalTemplate(store.answeredCount);
+});
+
+const hasCurrentAnswer = computed(() => {
+  const answer = editableAnswer.value;
+  if (!answer) {
+    return false;
   }
 
-  if (dbQuestion.followUpQuestions?.length) {
-    question.followUpQuestions = dbQuestion.followUpQuestions.map((child: any) =>
-      convertDbQuestionToComponent(child)
-    );
-  } else if (dbQuestion.followups && Object.keys(dbQuestion.followups).length > 0) {
-    question.followUpQuestions = Object.values(dbQuestion.followups).map((followup: any) =>
-      convertDbQuestionToComponent({
-        ...followup,
-        answerMode: followup.answerMode || 'text',
-      })
-    );
-  }
+  return Boolean(
+    (Array.isArray(answer.selectedOptions) && answer.selectedOptions.length > 0)
+      || String(answer.customValue || '').trim()
+      || String(answer.textDetail || '').trim()
+      || Object.values(answer.nestedAnswers || {}).some((child: any) =>
+        Boolean(
+          (Array.isArray(child?.selectedOptions) && child.selectedOptions.length > 0)
+            || String(child?.customValue || '').trim()
+            || String(child?.textDetail || '').trim()
+        )
+      )
+  );
+});
 
-  return question;
-}
+watch(
+  () => store.currentAnswer,
+  (value) => {
+    editableAnswer.value = JSON.parse(JSON.stringify(value));
+  },
+  { immediate: true, deep: true }
+);
 
-function createThemeDescription(dbQuestion: any, index: number): string {
-  if (dbQuestion.description) {
-    return dbQuestion.description;
-  }
-
-  if (dbQuestion.hint) {
-    return dbQuestion.hint;
-  }
-
-  return `第 ${index + 1} 段采访，我们从这里继续。`;
-}
-
-function wrapQuestionsAsThemes(dbQuestions: any[]): ThemeQuestion[] {
-  const baseThemes = dbQuestions.map((dbQuestion, index) => ({
-    id: dbQuestion.id || `theme_${index + 1}`,
-    theme: dbQuestion.title || `问题 ${index + 1}`,
-    description: createThemeDescription(dbQuestion, index),
-    icon: dbQuestion.icon || '记',
-    questions: [convertDbQuestionToComponent(dbQuestion)],
-  }));
-
-  return applyInterviewerVoice(baseThemes, interviewerId.value);
-}
-
-function refreshInterviewerVoice() {
-  questionTemplates.value = wrapQuestionsAsThemes(rawQuestions.value);
+function handleAnswerUpdate(value: any) {
+  editableAnswer.value = value;
+  store.updateCurrentAnswer(value);
 }
 
 function selectInterviewer(id: string) {
-  if (id === interviewerId.value) {
+  if (id === store.interviewerId) {
     return;
   }
 
-  interviewerId.value = id;
-  refreshInterviewerVoice();
-  persistProgress();
+  store.setInterviewer(id);
   router.replace({
     path: route.path,
     query: {
@@ -336,322 +285,53 @@ function selectInterviewer(id: string) {
   });
 }
 
-const totalThemes = computed(() => questionTemplates.value.length);
-
-const currentTheme = computed(() => {
-  return questionTemplates.value[currentThemeIndex.value] || null;
-});
-
-const currentQuestion = computed<QuestionType | null>(() => {
-  if (!currentTheme.value) {
-    return null;
+async function submitCurrentAnswer() {
+  if (submitting.value || !hasCurrentAnswer.value) {
+    return;
   }
 
-  return currentTheme.value.questions[currentQuestionIndex.value] || null;
-});
+  submitting.value = true;
+  errorMessage.value = '';
 
-const currentAnswer = computed(() => {
-  if (!currentQuestion.value) {
-    return {};
+  try {
+    const result = await store.submitCurrentAnswer();
+    editableAnswer.value = JSON.parse(JSON.stringify(store.currentAnswer));
+
+    if (result.completed && result.answerId) {
+      allowRouteLeave.value = true;
+      router.push(`/generating?answerId=${result.answerId}`);
+    } else if (store.currentAnswerId && currentTheme.value?.id) {
+      await store.generateStoryFragmentAsync(store.currentAnswerId, currentTheme.value.id);
+    }
+  } catch (error: any) {
+    errorMessage.value = error.message || '提交失败';
+  } finally {
+    submitting.value = false;
   }
-
-  const questionId = currentQuestion.value.id;
-  if (!allAnswers.value[questionId]) {
-    allAnswers.value[questionId] = {
-      selectedOptions: [],
-      customValue: '',
-      textDetail: '',
-      nestedAnswers: {},
-    };
-  }
-
-  return allAnswers.value[questionId];
-});
-
-const answeredCount = computed(() => {
-  return Object.values(allAnswers.value).filter(answer =>
-    Boolean(
-      answer?.customValue?.trim() ||
-      answer?.textDetail?.trim() ||
-      answer?.selectedOptions?.length > 0
-    )
-  ).length;
-});
-
-const progressPercent = computed(() => {
-  return totalThemes.value > 0 ? (answeredCount.value / totalThemes.value) * 100 : 0;
-});
-
-const canGoToPrevious = computed(() => questionHistory.value.length > 0);
-
-const isLastQuestion = computed(() => {
-  return currentThemeIndex.value === totalThemes.value - 1 &&
-    currentQuestionIndex.value === (currentTheme.value?.questions.length || 0) - 1;
-});
-
-const encouragementMessage = computed(() => {
-  const messages = interviewer.value.encouragementMessages;
-
-  if (answeredCount.value <= 0) {
-    return messages[0];
-  }
-  if (answeredCount.value <= 3) {
-    return messages[1];
-  }
-  if (answeredCount.value <= 8) {
-    return messages[2];
-  }
-  if (answeredCount.value <= 12) {
-    return messages[3];
-  }
-  if (answeredCount.value <= 16) {
-    return messages[4];
-  }
-  return messages[5];
-});
-
-const leaveFriendlyMessage = computed(() => {
-  return interviewer.value.leaveFriendlyTemplate(answeredCount.value);
-});
-
-const leaveModalContent = computed(() => {
-  return interviewer.value.leaveModalTemplate(answeredCount.value);
-});
-
-const acknowledgementMessage = computed(() => {
-  const summary = summarizeCurrentAnswer();
-  return summary ? interviewer.value.acknowledgeTemplate(summary) : '';
-});
-
-const continueMessage = computed(() => {
-  if (!acknowledgementMessage.value) {
-    return '';
-  }
-
-  const hasFollowUp = Boolean(currentQuestion.value?.followUpQuestions?.length || findSelectedFollowUps().length);
-  return interviewer.value.continueTemplate(hasFollowUp);
-});
-
-const stagePreviewItems = computed(() => {
-  return questionTemplates.value
-    .map(theme => {
-      const question = theme.questions[0];
-      const answer = allAnswers.value[question.id];
-      const text = summarizeAnswerForPreview(question, answer);
-
-      return text
-        ? {
-            id: question.id,
-            title: theme.theme,
-            text,
-          }
-        : null;
-    })
-    .filter(Boolean) as Array<{ id: string; title: string; text: string }>;
-});
-
-function handleAnswerUpdate(value: any) {
-  if (currentQuestion.value) {
-    allAnswers.value[currentQuestion.value.id] = value;
-    persistProgress();
-  }
-}
-
-function summarizeCurrentAnswer(): string {
-  if (!currentQuestion.value) {
-    return '';
-  }
-
-  const answer = currentAnswer.value;
-  const labels = currentQuestion.value.options
-    ?.filter(option => answer.selectedOptions?.includes(option.value))
-    .map(option => option.label) || [];
-
-  const snippets = [
-    ...labels,
-    answer.customValue?.trim(),
-    answer.textDetail?.trim(),
-  ].filter(Boolean);
-
-  if (snippets.length === 0) {
-    return '';
-  }
-
-  return String(snippets[0]).slice(0, 24);
-}
-
-function summarizeAnswerForPreview(question: QuestionType, rawAnswer: any): string {
-  const answer = normalizeAnswer(rawAnswer);
-  const labels = question.options
-    ?.filter(option => answer.selectedOptions.includes(option.value))
-    .map(option => option.label) || [];
-
-  const nestedText = Object.values(answer.nestedAnswers || {})
-    .map((nested: any) => [
-      nested?.customValue?.trim(),
-      nested?.textDetail?.trim(),
-    ].filter(Boolean).join(' '))
-    .filter(Boolean);
-
-  return [
-    ...labels,
-    answer.customValue.trim(),
-    answer.textDetail.trim(),
-    ...nestedText,
-  ]
-    .filter(Boolean)
-    .join('；')
-    .slice(0, 90);
-}
-
-function createStageSampleKey(): string {
-  return JSON.stringify(stagePreviewItems.value.map(item => [item.id, item.text]));
 }
 
 async function openStageDrawer() {
   showStageDrawer.value = true;
-  await refreshStageSample();
-}
-
-async function refreshStageSample() {
-  const items = stagePreviewItems.value;
-  const sampleKey = createStageSampleKey();
-
-  if (items.length === 0 || sampleKey === lastStageSampleKey.value) {
-    return;
-  }
-
-  isGeneratingStageSample.value = true;
-  stageSampleError.value = '';
-
-  try {
-    const response = await api.generateStagePreview(items, interviewer.value.name);
-    stageSampleText.value = response.data?.content || '';
-    if (!stageSampleText.value) {
-      stageSampleError.value = '已经把刚才聊出的内容收住了。等您再多说一点，我再替您写成更像样的一小段。';
-    } else {
-      lastStageSampleKey.value = sampleKey;
-    }
-  } catch (error) {
-    stageSampleError.value = '刚才的内容已经保存好了，只是这一小段暂时没写出来。您可以继续聊，等网络顺一点我再替您生成。';
-  } finally {
-    isGeneratingStageSample.value = false;
-  }
-}
-
-function findSelectedFollowUps(): QuestionType[] {
-  if (!currentQuestion.value?.options?.length) {
-    return [];
-  }
-
-  return currentQuestion.value.options
-    .filter(option => currentAnswer.value.selectedOptions?.includes(option.value))
-    .flatMap(option => option.followUpQuestions || []);
-}
-
-function normalizeAnswer(answer: any) {
-  if (!answer || typeof answer !== 'object') {
-    return {
-      selectedOptions: [],
-      customValue: '',
-      textDetail: '',
-      nestedAnswers: {},
-    };
-  }
-
-  return {
-    selectedOptions: Array.isArray(answer.selectedOptions) ? answer.selectedOptions : [],
-    customValue: typeof answer.customValue === 'string' ? answer.customValue : '',
-    textDetail: typeof answer.textDetail === 'string' ? answer.textDetail : '',
-    nestedAnswers: answer.nestedAnswers && typeof answer.nestedAnswers === 'object'
-      ? answer.nestedAnswers
-      : {},
-  };
-}
-
-function hasAnswerContent(question: QuestionType, rawAnswer: any): boolean {
-  const answer = normalizeAnswer(rawAnswer);
-
-  if (question.type === 'text') {
-    return Boolean(answer.customValue.trim());
-  }
-
-  if (question.type === 'hybrid') {
-    return Boolean(answer.selectedOptions.length || answer.textDetail.trim());
-  }
-
-  return answer.selectedOptions.length > 0;
-}
-
-async function goToNextQuestion() {
-  errorMessage.value = '';
-  questionHistory.value.push({
-    themeIndex: currentThemeIndex.value,
-    questionIndex: currentQuestionIndex.value,
-  });
-
-  moveToNextQuestion();
-  persistProgress();
-}
-
-function goToPreviousQuestion() {
-  const previous = questionHistory.value.pop();
-  if (!previous) {
-    return;
-  }
-
-  currentThemeIndex.value = previous.themeIndex;
-  currentQuestionIndex.value = previous.questionIndex;
-  persistProgress();
-}
-
-function moveToNextQuestion() {
-  if (isLastQuestion.value) {
-    submitQuestionnaire();
-    return;
-  }
-
-  if (currentQuestionIndex.value < (currentTheme.value?.questions.length || 0) - 1) {
-    currentQuestionIndex.value += 1;
-    return;
-  }
-
-  currentThemeIndex.value += 1;
-  currentQuestionIndex.value = 0;
-}
-
-async function submitQuestionnaire() {
-  isLoading.value = true;
-
-  try {
-    const response = await api.saveAnswers(allAnswers.value);
-    const answerId = response.data.id;
-    clearPersistedProgress();
-    allowRouteLeave.value = true;
-    router.push(`/generating?answerId=${answerId}`);
-  } catch (error: any) {
-    errorMessage.value = error.message || '提交失败';
-  } finally {
-    isLoading.value = false;
-  }
+  await store.refreshStageSample();
 }
 
 function handleBack() {
-  if (answeredCount.value <= 0) {
+  if (store.answeredCount <= 0) {
     allowRouteLeave.value = true;
-    router.push('/home');
+    router.push('/interviewer-select');
     return;
   }
 
-  pendingRoute.value = '/home';
+  pendingRoute.value = '/interviewer-select';
   showLeaveModal.value = true;
 }
 
 function confirmLeave() {
-  persistProgress();
+  store.persistDraft();
   allowRouteLeave.value = true;
-  const target = pendingRoute.value || '/home';
+  const target = pendingRoute.value || '/interviewer-select';
   pendingRoute.value = null;
+  showLeaveModal.value = false;
   router.push(target);
 }
 
@@ -660,91 +340,13 @@ function cancelLeave() {
   showLeaveModal.value = false;
 }
 
-function persistProgress() {
-  localStorage.setItem(ANSWER_STORAGE_KEY, JSON.stringify(allAnswers.value));
-  localStorage.setItem(
-    SESSION_STORAGE_KEY,
-    JSON.stringify({
-      themeIndex: currentThemeIndex.value,
-      questionIndex: currentQuestionIndex.value,
-      answeredCount: answeredCount.value,
-      updatedAt: Date.now(),
-      interviewerId: interviewerId.value,
-      questionnaireVersion: questionnaireVersion.value,
-    })
-  );
-}
-
-function clearPersistedProgress() {
-  localStorage.removeItem(ANSWER_STORAGE_KEY);
-  localStorage.removeItem(SESSION_STORAGE_KEY);
-}
-
-function restoreProgress() {
-  const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
-  if (!savedSession) {
-    const savedAnswers = localStorage.getItem(ANSWER_STORAGE_KEY);
-    if (savedAnswers) {
-      try {
-        allAnswers.value = JSON.parse(savedAnswers);
-      } catch (error) {
-        console.error('Failed to restore answers:', error);
-      }
-    }
-    return;
-  }
-
-  try {
-    const session = JSON.parse(savedSession);
-    if (
-      session.questionnaireVersion
-      && questionnaireVersion.value
-      && session.questionnaireVersion !== questionnaireVersion.value
-    ) {
-      clearPersistedProgress();
-      allAnswers.value = {};
-      resumeNotice.value = '';
-      currentThemeIndex.value = 0;
-      currentQuestionIndex.value = 0;
-      return;
-    }
-
-    const savedAnswers = localStorage.getItem(ANSWER_STORAGE_KEY);
-    if (savedAnswers) {
-      try {
-        allAnswers.value = JSON.parse(savedAnswers);
-      } catch (error) {
-        console.error('Failed to restore answers:', error);
-      }
-    }
-
-    if (!route.query.interviewerId && typeof session.interviewerId === 'string') {
-      interviewerId.value = session.interviewerId;
-      refreshInterviewerVoice();
-    }
-    if (typeof session.themeIndex === 'number') {
-      currentThemeIndex.value = session.themeIndex;
-    }
-    if (typeof session.questionIndex === 'number') {
-      currentQuestionIndex.value = session.questionIndex;
-    }
-
-    if ((session.answeredCount || 0) > 0) {
-      const lastTheme = questionTemplates.value[session.themeIndex]?.theme || '上次那一段';
-      resumeNotice.value = interviewer.value.resumeTemplate(lastTheme);
-    }
-  } catch (error) {
-    console.error('Failed to restore questionnaire session:', error);
-  }
-}
-
 function setupBeforeUnloadReminder() {
   beforeUnloadHandler = (event: BeforeUnloadEvent) => {
-    if (allowRouteLeave.value || answeredCount.value <= 0) {
+    if (allowRouteLeave.value || store.answeredCount <= 0) {
       return;
     }
 
-    persistProgress();
+    store.persistDraft();
     event.preventDefault();
     event.returnValue = '';
   };
@@ -754,36 +356,18 @@ function setupBeforeUnloadReminder() {
 
 onMounted(async () => {
   try {
-    isLoading.value = true;
-    interviewerId.value = typeof route.query.interviewerId === 'string'
+    const interviewerId = typeof route.query.interviewerId === 'string'
       ? route.query.interviewerId
-      : defaultInterviewerId;
-
-    const response = await api.getQuestionnaire();
-    const dbQuestionnaire = response.data;
-
-    questionnaireVersion.value = dbQuestionnaire.version || '';
-    rawQuestions.value = dbQuestionnaire.questions || [];
-    refreshInterviewerVoice();
-    restoreProgress();
+      : undefined;
+    await store.initialize(interviewerId);
     setupBeforeUnloadReminder();
-
-    autoSaveTimer = setInterval(() => {
-      persistProgress();
-    }, 5000);
   } catch (error: any) {
-    errorMessage.value = error.message || '加载问卷失败';
-  } finally {
-    isLoading.value = false;
+    errorMessage.value = error.message || '加载采访失败';
   }
 });
 
 onBeforeUnmount(() => {
-  if (autoSaveTimer) {
-    clearInterval(autoSaveTimer);
-    autoSaveTimer = null;
-  }
-
+  store.stopAutoSave();
   if (beforeUnloadHandler) {
     window.removeEventListener('beforeunload', beforeUnloadHandler);
     beforeUnloadHandler = null;
@@ -791,7 +375,7 @@ onBeforeUnmount(() => {
 });
 
 onBeforeRouteLeave((to) => {
-  if (allowRouteLeave.value || answeredCount.value <= 0) {
+  if (allowRouteLeave.value || store.answeredCount <= 0) {
     return true;
   }
 
@@ -831,7 +415,6 @@ onBeforeRouteLeave((to) => {
   cursor: pointer;
   padding: 8px 12px;
   border-radius: 4px;
-  transition: background 0.2s;
 }
 
 .back-btn:hover {
@@ -859,7 +442,6 @@ onBeforeRouteLeave((to) => {
 .progress-bar-container {
   height: 4px;
   background: #e8e0d5;
-  position: relative;
 }
 
 .progress-bar {
@@ -869,25 +451,40 @@ onBeforeRouteLeave((to) => {
 }
 
 .questionnaire-content {
-  max-width: 800px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 40px 20px;
-  position: relative;
+  padding: 28px 20px;
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: 24px;
+}
+
+.side-panel,
+.chat-panel {
+  min-width: 0;
+}
+
+.interviewer-banner,
+.interviewer-choice-card,
+.stage-preview-card,
+.theme-card,
+.composer-card,
+.resume-notice {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #ead7bf;
+  box-shadow: 0 6px 18px rgba(92, 60, 29, 0.06);
 }
 
 .interviewer-banner {
   display: flex;
   gap: 16px;
   align-items: flex-start;
-  background: #fff9f1;
-  border: 1px solid #ead7bf;
-  border-radius: 12px;
   padding: 18px;
   margin-bottom: 18px;
 }
 
 .interviewer-badge {
-  flex-shrink: 0;
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -898,6 +495,7 @@ onBeforeRouteLeave((to) => {
   justify-content: center;
   font-size: 22px;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
 .interviewer-name {
@@ -915,76 +513,60 @@ onBeforeRouteLeave((to) => {
   color: #67584d;
 }
 
-.interviewer-choice-card {
-  background: #fffdf8;
-  border: 1px solid #ead7bf;
-  border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 18px;
-  box-shadow: 0 3px 10px rgba(92, 60, 29, 0.05);
+.interviewer-choice-card,
+.stage-preview-card,
+.theme-card,
+.composer-card {
+  padding: 18px;
 }
 
-.interviewer-choice-copy {
-  margin-bottom: 12px;
-}
-
-.interviewer-choice-kicker {
-  margin: 0 0 4px 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: #7a4f31;
-}
-
-.interviewer-choice-note {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-  color: #756354;
+.interviewer-choice-kicker,
+.stage-preview-kicker,
+.current-question-kicker,
+.theme-kicker {
+  margin: 0 0 8px 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #a16b47;
+  font-weight: 700;
 }
 
 .interviewer-choice-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 10px;
 }
 
 .interviewer-choice-button {
-  min-height: 72px;
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid #ead7bf;
+  width: 100%;
+  padding: 12px 14px;
   border-radius: 12px;
-  background: #fff8ef;
-  padding: 12px;
+  border: 1px solid #e8e0d5;
+  background: #fffaf5;
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.interviewer-choice-button:hover,
 .interviewer-choice-button.active {
   border-color: #d4663d;
-  box-shadow: 0 6px 18px rgba(143, 86, 45, 0.14);
-  transform: translateY(-1px);
-}
-
-.interviewer-choice-button.active {
-  background: #fff1e4;
+  background: #fff2e9;
 }
 
 .choice-icon {
-  flex-shrink: 0;
-  width: 42px;
-  height: 42px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: #ead0ae;
-  color: #744726;
-  display: flex;
+  background: #f2e0cf;
+  color: #8d5635;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
 .choice-main {
@@ -994,238 +576,219 @@ onBeforeRouteLeave((to) => {
 }
 
 .choice-name {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
-  color: #5b4635;
+  color: #3d3d3d;
 }
 
 .choice-style {
   font-size: 13px;
-  line-height: 1.5;
-  color: #7d6b5b;
-}
-
-.resume-notice {
-  background: #fff8ef;
-  border: 1px solid #ead7bf;
-  border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 18px;
-  box-shadow: 0 3px 10px rgba(92, 60, 29, 0.06);
-}
-
-.resume-title {
-  margin: 0 0 6px 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: #8b5a2b;
-}
-
-.resume-text {
-  margin: 0;
-  font-size: 15px;
-  line-height: 1.7;
-  color: #6f6255;
-}
-
-.stage-preview-card {
-  background: #fffdf8;
-  border: 1px solid #ead7bf;
-  border-radius: 12px;
-  padding: 16px 18px;
-  margin-bottom: 18px;
-  box-shadow: 0 3px 10px rgba(92, 60, 29, 0.05);
+  color: #7e6e62;
 }
 
 .stage-preview-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
-.stage-preview-kicker {
-  margin: 0 0 4px 0;
-  font-size: 13px;
-  color: #9a704f;
-}
-
-.stage-preview-title {
+.stage-preview-title,
+.stage-drawer-title,
+.theme-title,
+.current-question-title {
   margin: 0;
-  font-size: 17px;
-  color: #5b4635;
+  font-family: 'Noto Serif SC', serif;
+  color: #3d3d3d;
 }
 
-.stage-preview-note {
-  margin: 6px 0 0 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #7d6b5b;
+.stage-preview-title,
+.stage-drawer-title {
+  font-size: 20px;
 }
 
-.stage-preview-toggle {
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid #d8b98f;
+.theme-title {
+  font-size: 22px;
+}
+
+.current-question-title {
+  font-size: 24px;
+  line-height: 1.5;
+}
+
+.theme-description,
+.current-question-hint {
+  margin: 8px 0 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #6e6155;
+}
+
+.stage-preview-toggle,
+.stage-drawer-close {
+  border: none;
+  background: #f7ebe0;
+  color: #8c5a38;
   border-radius: 999px;
-  background: #fff8ef;
-  color: #7a4f31;
-  font-size: 14px;
+  padding: 10px 14px;
   cursor: pointer;
-  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
-.stage-preview-body {
-  margin-top: 14px;
+.stage-preview-body,
+.stage-drawer-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.stage-preview-empty {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-  color: #7d6b5b;
+  gap: 12px;
 }
 
 .stage-preview-item {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 12px;
-  border-radius: 10px;
-  background: #fff8ef;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff8f2;
 }
 
 .stage-preview-item-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #7a4f31;
+  font-size: 13px;
+  font-weight: 700;
+  color: #8d5d39;
 }
 
-.stage-preview-item-text {
+.stage-preview-item-text,
+.stage-preview-empty,
+.stage-sample-text,
+.stage-sample-error,
+.stage-sample-loading {
   font-size: 14px;
-  line-height: 1.6;
-  color: #5f5146;
+  line-height: 1.7;
+  color: #5f554d;
+}
+
+.chat-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0 20px;
+}
+
+.chat-bubble {
+  max-width: min(680px, 100%);
+  padding: 16px 18px;
+  border-radius: 18px;
+  line-height: 1.8;
+  font-size: 18px;
+  box-shadow: 0 8px 18px rgba(92, 60, 29, 0.06);
+}
+
+.role-interviewer {
+  align-self: flex-start;
+  background: #fffaf4;
+  border: 1px solid #ead7bf;
+  color: #40362e;
+}
+
+.role-user {
+  align-self: flex-end;
+  background: #d4663d;
+  color: #ffffff;
+}
+
+.role-system {
+  align-self: center;
+  background: #f5efe8;
+  color: #6f6257;
+}
+
+.kind-acknowledgement {
+  background: #f8f1e7;
+}
+
+.bubble-text {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.resume-notice {
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  color: #6b584c;
+  font-size: 15px;
+  line-height: 1.7;
 }
 
 .theme-card {
-  background: #ffffff;
-  border-radius: 12px;
-  padding: 32px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.theme-header {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 32px;
-  padding-bottom: 24px;
-  border-bottom: 2px solid #e8e0d5;
+  gap: 14px;
+  align-items: flex-start;
+  margin-bottom: 18px;
 }
 
 .theme-icon {
-  font-size: 48px;
-  line-height: 1;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #f7e4cf;
+  color: #8d5635;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
-.theme-info {
-  flex: 1;
+.composer-card {
+  margin-top: 8px;
 }
 
-.theme-title {
-  font-family: 'Noto Serif SC', serif;
-  font-size: 24px;
-  font-weight: 600;
-  color: #3d3d3d;
-  margin: 0 0 8px 0;
-}
-
-.theme-description {
-  font-size: 15px;
-  color: #888888;
-  margin: 0;
-  line-height: 1.6;
-}
-
-.theme-questions {
-  margin-bottom: 32px;
-}
-
-.acknowledgement-panel {
+.current-question {
   margin-bottom: 18px;
-  padding: 14px 16px;
-  background: #fffaf4;
-  border: 1px solid #efe0ca;
-  border-radius: 10px;
 }
 
-.acknowledgement-text {
-  margin: 0 0 6px 0;
-  font-size: 15px;
-  line-height: 1.7;
-  color: #644b39;
-}
-
-.acknowledgement-next {
+.encouragement-text,
+.encouragement-subtext {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.7;
-  color: #8a7664;
-}
-
-.encouragement-panel {
-  margin-bottom: 24px;
-  padding: 16px 18px;
-  background: #fcf5ea;
-  border-radius: 10px;
-  border-left: 4px solid #d4663d;
+  color: #6f6257;
+  line-height: 1.8;
 }
 
 .encouragement-text {
-  margin: 0 0 8px 0;
-  font-size: 16px;
-  line-height: 1.7;
-  color: #5b4635;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .encouragement-subtext {
-  margin: 0;
+  margin-top: 6px;
   font-size: 14px;
-  line-height: 1.7;
-  color: #8a7868;
 }
 
 .theme-actions {
+  margin-top: 20px;
   display: flex;
-  gap: 16px;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .action-btn {
   min-height: 48px;
-  padding: 0 32px;
+  padding: 0 24px;
+  border-radius: 12px;
   border: none;
-  border-radius: 8px;
+  cursor: pointer;
   font-size: 16px;
   font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
+}
+
+.secondary-btn {
+  background: #f3ece4;
+  color: #5f554d;
 }
 
 .primary-btn {
@@ -1233,257 +796,81 @@ onBeforeRouteLeave((to) => {
   color: #ffffff;
 }
 
-.primary-btn:hover:not(:disabled) {
-  background: #c55a35;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(212, 102, 61, 0.3);
-}
-
 .primary-btn:disabled {
-  background: #cccccc;
+  background: #d7c5b8;
   cursor: not-allowed;
-  transform: none;
-}
-
-.secondary-btn {
-  background: #f5f5f5;
-  color: #3d3d3d;
-}
-
-.secondary-btn:hover {
-  background: #e8e8e8;
-}
-
-.loading-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(255, 255, 255, 0.9);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-}
-
-.loading-spinner {
-  width: 48px;
-  height: 48px;
-  border: 4px solid #e8e0d5;
-  border-top-color: #d4663d;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.loading-overlay p {
-  margin-top: 16px;
-  font-size: 16px;
-  color: #3d3d3d;
 }
 
 .error-message {
   margin-top: 16px;
-  color: #c2472d;
-  font-size: 15px;
-  text-align: center;
-}
-
-.stage-floating-button {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 900;
-  min-height: 56px;
-  min-width: 178px;
-  border: 1px solid #d8b98f;
-  border-radius: 999px;
-  background: #fff8ef;
-  color: #6b4328;
-  box-shadow: 0 10px 28px rgba(99, 63, 33, 0.18);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 0 18px;
-}
-
-.floating-button-title {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.floating-button-count {
-  min-width: 38px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: #d4663d;
-  color: #ffffff;
-  font-size: 13px;
-  line-height: 1.4;
+  color: #c24730;
+  font-size: 14px;
 }
 
 .stage-drawer-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1800;
-  background: rgba(58, 42, 28, 0.28);
+  background: rgba(61, 45, 32, 0.35);
   display: flex;
   justify-content: flex-end;
-  align-items: stretch;
-  padding: 18px;
+  z-index: 300;
 }
 
 .stage-drawer {
-  width: min(420px, 100%);
-  background: #fffdf8;
-  border: 1px solid #ead7bf;
-  border-radius: 18px;
-  box-shadow: 0 20px 50px rgba(52, 35, 20, 0.22);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  width: min(440px, 100%);
+  height: 100%;
+  background: #fffdf9;
+  padding: 24px 20px;
+  box-shadow: -18px 0 40px rgba(45, 28, 14, 0.14);
+  overflow-y: auto;
 }
 
 .stage-drawer-header {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding: 20px;
-  border-bottom: 1px solid #ead7bf;
-  background: #fff8ef;
-}
-
-.stage-drawer-kicker {
-  margin: 0 0 5px 0;
-  font-size: 13px;
-  color: #9a704f;
-}
-
-.stage-drawer-title {
-  margin: 0;
-  font-size: 20px;
-  color: #5b4635;
-}
-
-.stage-drawer-close {
-  min-height: 44px;
-  flex-shrink: 0;
-  padding: 0 14px;
-  border: 1px solid #d8b98f;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #7a4f31;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.stage-drawer-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 18px 20px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  margin-bottom: 18px;
 }
 
 .stage-sample-card {
-  padding: 18px;
+  padding: 16px;
   border-radius: 14px;
-  background: linear-gradient(145deg, #fff7eb 0%, #fffdf8 100%);
-  border: 1px solid #ead7bf;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  background: linear-gradient(135deg, #fff6ee 0%, #fff1e4 100%);
+  border: 1px solid #f0d9c2;
 }
 
 .stage-sample-label {
   margin: 0 0 10px 0;
   font-size: 13px;
-  color: #9a704f;
+  font-weight: 700;
+  color: #9b6039;
 }
 
-.stage-sample-text,
-.stage-sample-loading,
-.stage-sample-error {
-  margin: 0;
-  font-size: 17px;
-  line-height: 1.9;
-  color: #4f3d30;
-}
-
-.stage-sample-loading,
-.stage-sample-error {
-  font-size: 15px;
-  color: #7d6b5b;
-}
-
-.stage-source-title {
-  margin: 6px 0 0 0;
-  font-size: 13px;
-  color: #9a704f;
+@media (max-width: 1024px) {
+  .questionnaire-content {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 768px) {
+  .questionnaire-header {
+    padding: 14px 16px;
+  }
+
   .questionnaire-content {
-    padding: 24px 16px 96px;
+    padding: 20px 14px;
   }
 
-  .interviewer-banner {
-    padding: 16px;
+  .chat-bubble {
+    font-size: 17px;
   }
 
-  .interviewer-choice-list {
-    grid-template-columns: 1fr;
-  }
-
-  .interviewer-choice-button {
-    min-height: 76px;
-  }
-
-  .theme-card {
-    padding: 24px 18px;
-  }
-
-  .theme-header {
-    align-items: flex-start;
-  }
-
-  .theme-title {
-    font-size: 22px;
+  .current-question-title {
+    font-size: 21px;
   }
 
   .theme-actions {
     flex-direction: column;
-  }
-
-  .action-btn {
-    width: 100%;
-  }
-
-  .stage-floating-button {
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-    width: auto;
-  }
-
-  .stage-drawer-overlay {
-    align-items: flex-end;
-    padding: 12px;
-  }
-
-  .stage-drawer {
-    max-height: 82vh;
-    border-radius: 18px 18px 14px 14px;
-  }
-
-  .stage-drawer-header {
-    padding: 18px;
   }
 }
 </style>

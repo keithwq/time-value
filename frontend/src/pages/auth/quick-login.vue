@@ -80,7 +80,7 @@ async function quickLogin(testPhone: string, testPassword: string) {
 
   try {
     await authStore.login(testPhone, testPassword);
-    router.push('/questionnaire');
+    router.push('/interviewer-select');
   } catch (error: any) {
     errorMessage.value = error.message || '登录失败';
   } finally {
@@ -99,7 +99,7 @@ async function handleLogin() {
 
   try {
     await authStore.login(phone.value, password.value);
-    router.push('/questionnaire');
+    router.push('/interviewer-select');
   } catch (error: any) {
     errorMessage.value = error.message || '登录失败';
   } finally {

@@ -30,6 +30,17 @@ export async function submitAnswers(answerId: number): Promise<ApiResponse<any>>
   return http.post('/api/answers/submit', { answer_id: answerId });
 }
 
+export async function generateInterviewResponse(data: {
+  interviewer_name: string;
+  interviewer_style?: string;
+  theme_title?: string;
+  question: string;
+  answer: string;
+  has_follow_up?: boolean;
+}): Promise<ApiResponse<any>> {
+  return http.post('/api/questionnaires/interview-response', data);
+}
+
 // 故事相关
 export async function generateStory(answerId: number): Promise<ApiResponse<any>> {
   return http.post('/api/stories/generate', { answer_id: answerId });
@@ -112,23 +123,6 @@ export async function updateProfile(data: any): Promise<ApiResponse<any>> {
 
 export async function changePassword(oldPassword: string, newPassword: string): Promise<ApiResponse> {
   return http.post('/api/users/change-password', { oldPassword, newPassword });
-}
-
-// 对话相关
-export async function initConversation(userId: string, interviewerId: string): Promise<ApiResponse<any>> {
-  return http.post('/api/conversations/init', { userId, interviewerId });
-}
-
-export async function getCurrentQuestion(conversationId: string): Promise<ApiResponse<any>> {
-  return http.get(`/api/conversations/${conversationId}/current`);
-}
-
-export async function submitConversationAnswer(conversationId: string, answer: string, interviewerId: string): Promise<ApiResponse<any>> {
-  return http.post(`/api/conversations/${conversationId}/answer`, { answer, interviewerId });
-}
-
-export async function getConversationStatus(conversationId: string): Promise<ApiResponse<any>> {
-  return http.get(`/api/conversations/${conversationId}/status`);
 }
 
 // 通用 POST/GET 方法（用于临时调用）

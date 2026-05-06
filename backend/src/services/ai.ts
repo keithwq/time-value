@@ -20,6 +20,20 @@ interface DeepSeekResponse {
   }>;
 }
 
+export interface InterviewFeedbackInput {
+  interviewerName: string;
+  interviewerStyle?: string;
+  question: string;
+  answer: string;
+  themeTitle?: string;
+  hasFollowUp?: boolean;
+}
+
+export interface InterviewFeedbackResult {
+  acknowledgement: string;
+  suggestedFollowUp?: string;
+}
+
 function deepseekRequest(messages: DeepSeekMessage[], maxTokens = 2500): Promise<string> {
   return new Promise((resolve, reject) => {
     const apiKey = process.env.DEEPSEEK_API_KEY;
@@ -268,6 +282,76 @@ export async function generateStageSample(
   ];
 
   return deepseekRequest(messages, 700);
+}
+
+export async function generateInterviewFeedback(
+  input: InterviewFeedbackInput
+): Promise<InterviewFeedbackResult> {
+  const answer = String(input.answer || '').trim();
+
+  if (!answer) {
+    return {
+      acknowledgement: '这段我先替您轻轻记下，您想到哪儿再往下说就行。',
+    };
+  }
+
+  const fallback = {
+    acknowledgement: input.hasFollowUp
+      ? '这一点我先替您记下，我们顺着刚才这层再慢慢往下问。'
+      : '这一段我先替您收住，后面我们接着往下讲。',
+  };
+
+  try {
+    const messages: DeepSeekMessage[] = [
+      {
+        role: 'system',
+        content: [
+          '你是一位温和、克制、善于倾听的人物采访者助理。',
+          '你不负责决定正式追问路径，只负责在用户回答之后，生成一小段自然的采访者回应。',
+          '回应的目标是：被理解、被接住、愿意继续讲。',
+          '规则：',
+          '1. 只基于用户当前这一轮明确说出的内容回应。',
+          '2. 不补事实，不擅自总结人生结论，不夸张拔高。',
+          '3. 语气自然、口语化、尊重，适合中老年用户。',
+          '4. acknowledgement 用 1-2 句，20-60 字。',
+          '5. suggestedFollowUp 只给一句“可选建议追问”，不能替代正式问题路径。',
+          '6. 如果当前已经要进入静态追问，就 suggestedFollowUp 更短、更轻。',
+          '7. 输出 JSON，键为 acknowledgement 和 suggestedFollowUp。',
+        ].join('\n'),
+      },
+      {
+        role: 'user',
+        content: [
+          `采访者：${input.interviewerName}`,
+          input.interviewerStyle ? `采访风格：${input.interviewerStyle}` : '',
+          input.themeTitle ? `当前主题：${input.themeTitle}` : '',
+          `当前问题：${input.question}`,
+          `用户回答：${answer}`,
+          `当前轮次后是否还有静态追问：${input.hasFollowUp ? '是' : '否'}`,
+          '请返回 JSON。',
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      },
+    ];
+
+    const raw = await deepseekRequest(messages, 300);
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(cleaned) as InterviewFeedbackResult;
+
+    return {
+      acknowledgement:
+        typeof parsed.acknowledgement === 'string' && parsed.acknowledgement.trim()
+          ? parsed.acknowledgement.trim()
+          : fallback.acknowledgement,
+      suggestedFollowUp:
+        typeof parsed.suggestedFollowUp === 'string' && parsed.suggestedFollowUp.trim()
+          ? parsed.suggestedFollowUp.trim()
+          : undefined,
+    };
+  } catch (_error) {
+    return fallback;
+  }
 }
 
 function flattenAnswerLines(input: any, prefix = ''): string[] {

@@ -27,11 +27,6 @@ const routes: RouteRecordRaw[] = [
     meta: { requiresAuth: true },
   },
   {
-    path: '/conversation',
-    component: () => import('@/pages/collect/conversation.vue'),
-    meta: { requiresAuth: true },
-  },
-  {
     path: '/generating',
     component: () => import('@/pages/story/generating.vue'),
     meta: { requiresAuth: true },
@@ -87,7 +82,7 @@ const router = createRouter({
   routes,
 });
 
-router.beforeEach((to, from, next) => {
+router.beforeEach((to, _from, next) => {
   const authStore = useAuthStore();
 
   // 确保认证状态已初始化

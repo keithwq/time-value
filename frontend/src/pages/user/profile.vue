@@ -77,7 +77,7 @@
           placeholder="请输入手机号"
           :maxLength="11"
           :error="errors.phone"
-          @blur="validatePhone"
+          @blur="validatePhoneField"
         />
 
         <TextInput
@@ -86,7 +86,7 @@
           type="email"
           placeholder="请输入邮箱"
           :error="errors.email"
-          @blur="validateEmail"
+          @blur="validateEmailField"
         />
 
         <TextInput
@@ -154,7 +154,7 @@ import { validatePhone, validateEmail } from '@/utils/validator';
 import { formatDate } from '@/utils/format';
 
 interface UserProfile {
-  id: string;
+  id: number;
   name?: string;
   phone?: string;
   email?: string;
@@ -236,7 +236,7 @@ function validateName() {
   }
 }
 
-function validatePhone() {
+function validatePhoneField() {
   errors.value.phone = '';
   if (formData.value.phone) {
     const error = validatePhone(formData.value.phone);
@@ -244,11 +244,12 @@ function validatePhone() {
   }
 }
 
-function validateEmail() {
+function validateEmailField() {
   errors.value.email = '';
   if (formData.value.email) {
-    const error = validateEmail(formData.value.email);
-    if (error) errors.value.email = error;
+    if (!validateEmail(formData.value.email)) {
+      errors.value.email = '邮箱格式不正确';
+    }
   }
 }
 
@@ -274,8 +275,8 @@ function handleCancel() {
 
 async function handleSave() {
   validateName();
-  validatePhone();
-  validateEmail();
+  validatePhoneField();
+  validateEmailField();
   validateAge();
 
   if (!isFormValid.value) return;
@@ -301,7 +302,8 @@ async function handleSave() {
 }
 
 function handleChangePassword() {
-  router.push('/change-password');
+  modalContent.value = '修改密码功能暂未开放。';
+  showModal.value = true;
 }
 
 async function handleLogout() {

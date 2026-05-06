@@ -108,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import Header from '@/components/common/Header.vue';
 import Loading from '@/components/common/Loading.vue';
@@ -155,7 +155,7 @@ onMounted(async () => {
     showModal.value = true;
     return;
   }
-  storyId.value = parseInt(id);
+  storyId.value = parseInt(id, 10);
 
   await loadSupplements();
 });
@@ -166,7 +166,7 @@ async function loadSupplements() {
   isLoading.value = true;
   try {
     const result = await supplementStore.fetchSupplements(storyId.value);
-    supplements.value = (result.items || result || []).map((item: any) => ({
+    supplements.value = (Array.isArray(result) ? result : []).map((item: any) => ({
       id: item.id,
       storyId: item.story_id || item.storyId,
       type: 'text',
@@ -199,7 +199,7 @@ function handlePreviewImage(image: string) {
   window.open(image, '_blank');
 }
 
-function handlePlayVideo(video: string) {
+function handlePlayVideo(_video: string) {
   // TODO: 实现视频播放
   modalContent.value = '视频播放功能开发中';
   showModal.value = true;

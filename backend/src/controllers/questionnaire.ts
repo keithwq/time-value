@@ -4,6 +4,7 @@ import { saveAnswer, getAnswerByUser, submitAnswer } from '../models/answer';
 import { success, error } from '../utils/response';
 import { AuthRequest } from '../middleware/auth';
 import { memoirQuestionnaire } from '../config/memoirQuestionnaire';
+import { generateInterviewFeedback } from '../services/ai';
 
 export async function getCurrent(_req: AuthRequest, res: Response): Promise<void> {
   try {
@@ -91,6 +92,37 @@ export async function submitAnswers(req: AuthRequest, res: Response): Promise<vo
 
     const answer = await submitAnswer(answer_id);
     res.json(success({ id: answer.id, status: answer.status }));
+  } catch (err: any) {
+    res.status(500).json(error(500, err.message));
+  }
+}
+
+export async function generateInterviewResponse(req: AuthRequest, res: Response): Promise<void> {
+  try {
+    const {
+      interviewer_name,
+      interviewer_style,
+      theme_title,
+      question,
+      answer,
+      has_follow_up,
+    } = req.body;
+
+    if (!interviewer_name || !question || !answer) {
+      res.status(400).json(error(400, 'interviewer_name, question and answer are required'));
+      return;
+    }
+
+    const result = await generateInterviewFeedback({
+      interviewerName: interviewer_name,
+      interviewerStyle: interviewer_style,
+      themeTitle: theme_title,
+      question,
+      answer,
+      hasFollowUp: Boolean(has_follow_up),
+    });
+
+    res.json(success(result));
   } catch (err: any) {
     res.status(500).json(error(500, err.message));
   }

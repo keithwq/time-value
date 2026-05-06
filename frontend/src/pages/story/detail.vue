@@ -205,7 +205,7 @@ async function confirmDelete() {
   try {
     await storyStore.deleteStory(currentStory.value.id);
     showDeleteModal.value = false;
-    router.push('/home');
+    router.push('/interviewer-select');
   } catch (error) {
     const message = error instanceof Error ? error.message : '删除失败';
     modalContent.value = message;
@@ -226,7 +226,7 @@ function handleBack() {
 function handleModalConfirm() {
   showModal.value = false;
   if (!currentStory.value) {
-    router.push('/home');
+    router.push('/interviewer-select');
   }
 }
 </script>

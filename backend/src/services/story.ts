@@ -46,7 +46,7 @@ export async function generateStory(answerId: number, userId: number): Promise<G
     const prompt = JSON.stringify(answer.answers);
     const content = await generateText(prompt);
 
-    const name = answer.answers.q1 || '传承人';
+    const name = extractDisplayName(answer.answers) || '传承人';
     const title = `${name}的故事`;
 
     const storyResult = await client.query(
@@ -63,6 +63,52 @@ export async function generateStory(answerId: number, userId: number): Promise<G
       title: story.title || title,
     };
   });
+}
+
+function extractDisplayName(answers: Record<string, any>): string | null {
+  const directCandidates = [
+    answers?.t1?.customValue,
+    answers?.t1?.textDetail,
+    answers?.t1_full_name?.customValue,
+    answers?.t1_full_name?.textDetail,
+    answers?.t1_common_name?.customValue,
+    answers?.t1_common_name?.textDetail,
+    answers?.q1,
+  ];
+
+  for (const candidate of directCandidates) {
+    if (typeof candidate === 'string' && candidate.trim()) {
+      return candidate.trim().slice(0, 20);
+    }
+  }
+
+  return extractNestedDisplayName(answers?.t1?.nestedAnswers) || null;
+}
+
+function extractNestedDisplayName(nestedAnswers: unknown): string | null {
+  if (!nestedAnswers || typeof nestedAnswers !== 'object') {
+    return null;
+  }
+
+  for (const value of Object.values(nestedAnswers as Record<string, any>)) {
+    if (!value || typeof value !== 'object') {
+      continue;
+    }
+
+    const fields = [value.customValue, value.textDetail];
+    for (const field of fields) {
+      if (typeof field === 'string' && field.trim()) {
+        return field.trim().slice(0, 20);
+      }
+    }
+
+    const deeper = extractNestedDisplayName(value.nestedAnswers || value.children);
+    if (deeper) {
+      return deeper;
+    }
+  }
+
+  return null;
 }
 
 export async function polishStory(

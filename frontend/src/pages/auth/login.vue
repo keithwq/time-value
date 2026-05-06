@@ -94,8 +94,8 @@ async function handleLogin() {
 
   try {
     await authStore.login(phone.value, password.value);
-    // 登录成功 → 进入问卷页面
-    router.push('/questionnaire');
+    // 登录成功 → 进入采访人选择页
+    router.push('/interviewer-select');
   } catch (error: any) {
     if (error.message?.includes('not found') || error.message?.includes('不存在')) {
       errorMessage.value = '用户不存在，请先注册';

@@ -49,7 +49,7 @@ function selectInterviewer(id: string) {
 }
 
 function handleBack() {
-  router.push('/home');
+  router.push('/login');
 }
 </script>
 

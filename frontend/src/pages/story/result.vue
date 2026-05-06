@@ -99,7 +99,7 @@ import { useAuthStore } from '@/stores/auth';
 import { formatDate } from '@/utils/format';
 
 interface Story {
-  id: string;
+  id: number;
   title: string;
   content: string;
   status: string;
@@ -140,7 +140,7 @@ onMounted(async () => {
 
   isLoading.value = true;
   try {
-    await storyStore.fetchStory(storyId);
+    await storyStore.fetchStory(parseInt(storyId, 10));
   } catch (error) {
     const message = error instanceof Error ? error.message : '加载故事失败';
     formError.value = message;

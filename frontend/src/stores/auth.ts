@@ -13,6 +13,11 @@ interface User {
   created_at: string;
 }
 
+interface AuthPayload {
+  token: string;
+  user: User;
+}
+
 export const useAuthStore = defineStore('auth', () => {
   const token = ref<string | null>(getToken());
   const user = ref<User | null>(getUser());
@@ -37,7 +42,12 @@ export const useAuthStore = defineStore('auth', () => {
         throw new Error(result.error || '注册失败');
       }
 
-      const { token: newToken, user: newUser } = result.data;
+      const payload = result.data as AuthPayload | undefined;
+      if (!payload) {
+        throw new Error('注册响应缺少用户信息');
+      }
+
+      const { token: newToken, user: newUser } = payload;
 
       token.value = newToken;
       user.value = newUser;
@@ -67,7 +77,12 @@ export const useAuthStore = defineStore('auth', () => {
         throw new Error(result.error || '登录失败');
       }
 
-      const { token: newToken, user: newUser } = result.data;
+      const payload = result.data as AuthPayload | undefined;
+      if (!payload) {
+        throw new Error('登录响应缺少用户信息');
+      }
+
+      const { token: newToken, user: newUser } = payload;
 
       token.value = newToken;
       user.value = newUser;

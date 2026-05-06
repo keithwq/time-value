@@ -8,6 +8,7 @@ interface Story {
   userId: number;
   title: string;
   content: string;
+  tags?: string[];
   status: 'draft' | 'published' | 'archived';
   createdAt: string;
   updatedAt: string;
@@ -53,6 +54,7 @@ export const useStoryStore = defineStore('story', () => {
       }
 
       stories.value = result.data || [];
+      return stories.value;
     } catch (err: any) {
       if (err.message?.includes('404') || err.message?.includes('Cannot GET /api/stories')) {
         stories.value = [];
@@ -282,7 +284,7 @@ export const useStoryStore = defineStore('story', () => {
   function loadDraft() {
     const draft = getDraftStory();
     if (draft) {
-      currentStory.value = draft;
+      currentStory.value = draft as Story;
     }
   }
 
