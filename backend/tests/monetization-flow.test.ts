@@ -87,8 +87,19 @@ describe('Monetization flow', () => {
     });
     expect(themeOrder.status).toBe('pending');
 
+    const repeatedThemeOrder = await createOrder({
+      userId,
+      productCode: PRODUCT_CODES.THEME_EXPANSION,
+      storyId: storyResult.storyId,
+    });
+    expect(repeatedThemeOrder.id).toBe(themeOrder.id);
+
     const paidThemeOrder = await markOrderPaidAndGrantEntitlement(themeOrder.id, userId);
     expect(paidThemeOrder.status).toBe('paid');
+
+    const repeatedPaidThemeOrder = await markOrderPaidAndGrantEntitlement(themeOrder.id, userId);
+    expect(repeatedPaidThemeOrder.id).toBe(themeOrder.id);
+    expect(repeatedPaidThemeOrder.status).toBe('paid');
 
     const summaryAfterThemePurchase = await getEntitlementSummary(userId);
     expect(summaryAfterThemePurchase.paid_entitlements).toEqual(
@@ -122,6 +133,14 @@ describe('Monetization flow', () => {
     await expect(
       polishStory(storyResult.storyId, userId, '职业主题', ENTITLEMENT_TYPES.THEME_EXPANSION)
     ).rejects.toMatchObject({ message: 'Entitlement not available: theme_expansion' });
+
+    const repurchasedThemeOrder = await createOrder({
+      userId,
+      productCode: PRODUCT_CODES.THEME_EXPANSION,
+      storyId: storyResult.storyId,
+    });
+    expect(repurchasedThemeOrder.id).not.toBe(themeOrder.id);
+    expect(repurchasedThemeOrder.status).toBe('pending');
 
     const memoirOrder = await createOrder({
       userId,

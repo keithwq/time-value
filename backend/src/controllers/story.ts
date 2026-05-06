@@ -37,6 +37,11 @@ export async function getDetail(req: AuthRequest, res: Response): Promise<void> 
       return;
     }
 
+    if (story.user_id !== req.user!.userId) {
+      res.status(403).json(error(403, 'Forbidden: You can only view your own stories'));
+      return;
+    }
+
     res.json(success(story));
   } catch (err: any) {
     res.status(500).json(error(500, err.message));
@@ -65,7 +70,7 @@ export async function update(req: AuthRequest, res: Response): Promise<void> {
     }
 
     const updated = await updateStory(storyId, { title, content });
-    res.json(success({ id: updated.id, version: updated.version }));
+    res.json(success(updated));
   } catch (err: any) {
     res.status(500).json(error(500, err.message));
   }
@@ -92,7 +97,7 @@ export async function publish(req: AuthRequest, res: Response): Promise<void> {
     }
 
     const published = await publishStory(storyId);
-    res.json(success({ id: published.id, status: published.status }));
+    res.json(success(published));
   } catch (err: any) {
     res.status(500).json(error(500, err.message));
   }

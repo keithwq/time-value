@@ -47,6 +47,23 @@ export async function getOrderById(id: number): Promise<Order | null> {
   return queryOne('SELECT * FROM orders WHERE id = $1', [id]);
 }
 
+export async function getPendingOrder(
+  userId: number,
+  productCode: ProductCode,
+  storyId: number
+): Promise<Order | null> {
+  return queryOne(
+    `SELECT * FROM orders
+     WHERE user_id = $1
+       AND product_code = $2
+       AND story_id = $3
+       AND status = 'pending'
+     ORDER BY id DESC
+     LIMIT 1`,
+    [userId, productCode, storyId]
+  );
+}
+
 export async function getOrderByIdForUpdate(
   client: PoolClient,
   id: number

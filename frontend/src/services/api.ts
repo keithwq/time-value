@@ -66,8 +66,15 @@ export async function deleteStory(id: number): Promise<ApiResponse> {
   return http.delete(`/api/stories/${id}`);
 }
 
-export async function polishStory(id: number, style: string): Promise<ApiResponse<any>> {
-  return http.post(`/api/stories/${id}/polish`, { style });
+export async function polishStory(
+  id: number,
+  style: string,
+  entitlementType: 'free_polish' | 'theme_expansion' | 'memoir_expansion' = 'free_polish'
+): Promise<ApiResponse<any>> {
+  return http.post(`/api/stories/${id}/polish`, {
+    style,
+    entitlement_type: entitlementType,
+  });
 }
 
 // 故事片段相关
@@ -117,12 +124,31 @@ export async function getProfile(): Promise<ApiResponse<any>> {
   return http.get('/api/users/profile');
 }
 
+export async function getEntitlements(): Promise<ApiResponse<any>> {
+  return http.get('/api/users/entitlements');
+}
+
 export async function updateProfile(data: any): Promise<ApiResponse<any>> {
   return http.put('/api/users/profile', data);
 }
 
 export async function changePassword(oldPassword: string, newPassword: string): Promise<ApiResponse> {
   return http.post('/api/users/change-password', { oldPassword, newPassword });
+}
+
+export async function createOrder(productCode: string, storyId: number): Promise<ApiResponse<any>> {
+  return http.post('/api/orders', {
+    product_code: productCode,
+    story_id: storyId,
+  });
+}
+
+export async function getOrder(id: number): Promise<ApiResponse<any>> {
+  return http.get(`/api/orders/${id}`);
+}
+
+export async function markOrderPaid(id: number): Promise<ApiResponse<any>> {
+  return http.post(`/api/orders/${id}/mark-paid`, {});
 }
 
 // 通用 POST/GET 方法（用于临时调用）

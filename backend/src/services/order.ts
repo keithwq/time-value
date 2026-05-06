@@ -1,7 +1,13 @@
 import { randomUUID } from 'crypto';
 import { PoolClient } from 'pg';
 import { getProductDefinition, ProductCode } from '../config/monetization';
-import { getOrderById, getOrderByIdForUpdate, createOrder as insertOrder, markOrderPaid } from '../models/order';
+import {
+  getOrderById,
+  getOrderByIdForUpdate,
+  getPendingOrder,
+  createOrder as insertOrder,
+  markOrderPaid,
+} from '../models/order';
 import { getStoryById } from '../models/story';
 import { createUserPurchase, getActiveUserPurchase, getUserPurchaseByOrderId } from '../models/userPurchase';
 import { transaction } from '../utils/db';
@@ -31,6 +37,11 @@ export async function createOrder(input: CreateOrderInput) {
     const err = new Error('This entitlement has already been purchased for the story');
     (err as Error & { code?: number }).code = 409;
     throw err;
+  }
+
+  const pendingOrder = await getPendingOrder(input.userId, input.productCode, input.storyId);
+  if (pendingOrder) {
+    return pendingOrder;
   }
 
   const product = getProductDefinition(input.productCode);
@@ -89,13 +100,14 @@ export async function markOrderPaidAndGrantEntitlement(orderId: number, userId: 
         throw err;
       }
 
-      const paidErr = new Error('Order has already been paid');
-      (paidErr as Error & { code?: number }).code = 409;
-      throw paidErr;
+      return order;
     }
 
     const paidOrder = await markOrderPaid(client, order.id);
-    await createUserPurchase(client, userId, order.id, order.product_code, order.story_id);
+    const existingPurchase = await getUserPurchaseByOrderId(order.id);
+    if (!existingPurchase) {
+      await createUserPurchase(client, userId, order.id, order.product_code, order.story_id);
+    }
 
     return paidOrder;
   });

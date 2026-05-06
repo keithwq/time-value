@@ -39,12 +39,18 @@ CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_orders_story_id ON orders(story_id);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_product_code ON orders(product_code);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_pending_user_product_story
+  ON orders(user_id, product_code, story_id)
+  WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_user_free_benefits_user_id ON user_free_benefits(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_free_benefits_benefit_code ON user_free_benefits(benefit_code);
 CREATE INDEX IF NOT EXISTS idx_user_purchases_user_id ON user_purchases(user_id);
 CREATE INDEX IF NOT EXISTS idx_user_purchases_story_id ON user_purchases(story_id);
 CREATE INDEX IF NOT EXISTS idx_user_purchases_product_code ON user_purchases(product_code);
 CREATE INDEX IF NOT EXISTS idx_user_purchases_status ON user_purchases(status);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_user_purchases_active_user_product_story
+  ON user_purchases(user_id, product_code, story_id)
+  WHERE status = 'active';
 `;
 
 export async function ensureMonetizationSchema(): Promise<void> {

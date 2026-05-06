@@ -42,6 +42,13 @@ export const useStoryStore = defineStore('story', () => {
     };
   }
 
+  function mergeStory(existing: Story | null, incoming: any): Story {
+    return normalizeStory({
+      ...(existing || {}),
+      ...(incoming || {}),
+    });
+  }
+
   async function fetchStories() {
     isLoading.value = true;
     error.value = null;
@@ -133,16 +140,16 @@ export const useStoryStore = defineStore('story', () => {
         throw new Error(result.error || '更新故事失败');
       }
 
-      currentStory.value = result.data;
+      currentStory.value = mergeStory(currentStory.value, result.data);
 
       // 更新列表中的故事
       const index = stories.value.findIndex(s => s.id === id);
       if (index !== -1) {
-        stories.value[index] = result.data;
+        stories.value[index] = mergeStory(stories.value[index], result.data);
       }
 
       setDraftStory(null);
-      return result.data;
+      return currentStory.value;
     } catch (err: any) {
       error.value = err.message || '更新故事失败';
       throw err;
@@ -162,15 +169,15 @@ export const useStoryStore = defineStore('story', () => {
         throw new Error(result.error || '发布故事失败');
       }
 
-      currentStory.value = result.data;
+      currentStory.value = mergeStory(currentStory.value, result.data);
 
       // 更新列表中的故事
       const index = stories.value.findIndex(s => s.id === id);
       if (index !== -1) {
-        stories.value[index] = result.data;
+        stories.value[index] = mergeStory(stories.value[index], result.data);
       }
 
-      return result.data;
+      return currentStory.value;
     } catch (err: any) {
       error.value = err.message || '发布故事失败';
       throw err;
@@ -206,26 +213,30 @@ export const useStoryStore = defineStore('story', () => {
     }
   }
 
-  async function polishStory(id: number, style: string) {
+  async function polishStory(
+    id: number,
+    style: string,
+    entitlementType: 'free_polish' | 'theme_expansion' | 'memoir_expansion' = 'free_polish'
+  ) {
     isLoading.value = true;
     error.value = null;
 
     try {
-      const result = await api.polishStory(id, style);
+      const result = await api.polishStory(id, style, entitlementType);
 
       if (!result.success) {
         throw new Error(result.error || '润色故事失败');
       }
 
-      currentStory.value = result.data;
+      currentStory.value = mergeStory(currentStory.value, result.data);
 
       // 更新列表中的故事
       const index = stories.value.findIndex(s => s.id === id);
       if (index !== -1) {
-        stories.value[index] = result.data;
+        stories.value[index] = mergeStory(stories.value[index], result.data);
       }
 
-      return result.data;
+      return currentStory.value;
     } catch (err: any) {
       error.value = err.message || '润色故事失败';
       throw err;

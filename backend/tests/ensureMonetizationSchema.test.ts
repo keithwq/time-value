@@ -15,5 +15,7 @@ describe('ensureMonetizationSchema', () => {
     expect(queryMock.mock.calls[0][0]).toContain('CREATE TABLE IF NOT EXISTS orders');
     expect(queryMock.mock.calls[0][0]).toContain('CREATE TABLE IF NOT EXISTS user_free_benefits');
     expect(queryMock.mock.calls[0][0]).toContain('CREATE TABLE IF NOT EXISTS user_purchases');
+    expect(queryMock.mock.calls[0][0]).toContain('uq_orders_pending_user_product_story');
+    expect(queryMock.mock.calls[0][0]).toContain('uq_user_purchases_active_user_product_story');
   });
 });
