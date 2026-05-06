@@ -1,5 +1,6 @@
 import { Response } from 'express';
 import { generateStory, polishStory } from '../services/story';
+import { ENTITLEMENT_TYPES, isEntitlementType } from '../config/monetization';
 import { getStoryById, updateStory, publishStory, deleteStory } from '../models/story';
 import { success, error } from '../utils/response';
 import { AuthRequest } from '../middleware/auth';
@@ -13,7 +14,7 @@ export async function generate(req: AuthRequest, res: Response): Promise<void> {
       return;
     }
 
-    const result = await generateStory(answer_id);
+    const result = await generateStory(answer_id, req.user!.userId);
     res.json(success(result));
   } catch (err: any) {
     const code = err.code || 500;
@@ -127,7 +128,7 @@ export async function deleteStoryController(req: AuthRequest, res: Response): Pr
 export async function polish(req: AuthRequest, res: Response): Promise<void> {
   try {
     const storyId = parseInt(req.params.id, 10);
-    const { style } = req.body;
+    const { style, entitlement_type } = req.body;
 
     if (isNaN(storyId)) {
       res.status(400).json(error(400, 'Invalid story ID'));
@@ -150,7 +151,13 @@ export async function polish(req: AuthRequest, res: Response): Promise<void> {
       return;
     }
 
-    const result = await polishStory(storyId, style);
+    const entitlementType = entitlement_type || ENTITLEMENT_TYPES.FREE_POLISH;
+    if (!isEntitlementType(entitlementType)) {
+      res.status(400).json(error(400, 'Invalid entitlement_type'));
+      return;
+    }
+
+    const result = await polishStory(storyId, req.user!.userId, style, entitlementType);
     res.json(success(result));
   } catch (err: any) {
     const code = err.code || 500;

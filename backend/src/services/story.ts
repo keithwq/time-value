@@ -1,5 +1,9 @@
-import { updateStory, getStoryById } from '../models/story';
-import { generateText, polishText } from './ai';
+import { getStoryById } from '../models/story';
+import { createFreeBenefitUsage } from '../models/userFreeBenefit';
+import { consumeUserPurchase } from '../models/userPurchase';
+import { ENTITLEMENT_TYPES, EntitlementType, FREE_POLISH_BENEFIT_CODE } from '../config/monetization';
+import { assertStoryEntitlement } from './entitlement';
+import { expandText, generateText, polishText } from './ai';
 import { transaction } from '../utils/db';
 import { PoolClient } from 'pg';
 
@@ -13,7 +17,7 @@ export interface PolishStoryResult {
   content: string;
 }
 
-export async function generateStory(answerId: number): Promise<GenerateStoryResult> {
+export async function generateStory(answerId: number, userId: number): Promise<GenerateStoryResult> {
   return transaction(async (client: PoolClient) => {
     const answerResult = await client.query(
       'SELECT * FROM answers WHERE id = $1 FOR UPDATE',
@@ -30,6 +34,12 @@ export async function generateStory(answerId: number): Promise<GenerateStoryResu
     if (answer.status !== 'submitted') {
       const err = new Error('Answer must be submitted before generating story');
       (err as any).code = 400;
+      throw err;
+    }
+
+    if (answer.user_id !== userId) {
+      const err = new Error('Forbidden: You can only generate your own story');
+      (err as any).code = 403;
       throw err;
     }
 
@@ -55,7 +65,12 @@ export async function generateStory(answerId: number): Promise<GenerateStoryResu
   });
 }
 
-export async function polishStory(storyId: number, style: string): Promise<PolishStoryResult> {
+export async function polishStory(
+  storyId: number,
+  userId: number,
+  style: string,
+  entitlementType: EntitlementType
+): Promise<PolishStoryResult> {
   const story = await getStoryById(storyId);
   if (!story) {
     const err = new Error('Story not found');
@@ -63,9 +78,37 @@ export async function polishStory(storyId: number, style: string): Promise<Polis
     throw err;
   }
 
-  const polishedContent = await polishText(story.content, style);
+  const access = await assertStoryEntitlement(userId, storyId, entitlementType);
+  const polishedContent =
+    entitlementType === ENTITLEMENT_TYPES.FREE_POLISH
+      ? await polishText(story.content, style)
+      : await expandText(
+        story.content,
+        entitlementType === ENTITLEMENT_TYPES.THEME_EXPANSION
+          ? ENTITLEMENT_TYPES.THEME_EXPANSION
+          : ENTITLEMENT_TYPES.MEMOIR_EXPANSION,
+        style
+      );
 
-  await updateStory(storyId, { content: polishedContent });
+  await transaction(async (client: PoolClient) => {
+    await client.query(
+      `UPDATE stories
+       SET content = $1,
+           version = version + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $2`,
+      [polishedContent, storyId]
+    );
+
+    if (entitlementType === ENTITLEMENT_TYPES.FREE_POLISH) {
+      await createFreeBenefitUsage(client, userId, FREE_POLISH_BENEFIT_CODE, storyId);
+      return;
+    }
+
+    if (access.purchaseId) {
+      await consumeUserPurchase(client, access.purchaseId);
+    }
+  });
 
   return {
     content: polishedContent,

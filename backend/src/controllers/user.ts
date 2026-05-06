@@ -1,5 +1,6 @@
 import { Response } from 'express';
 import { getUserById, updateUser } from '../models/user';
+import { getEntitlementSummary } from '../services/entitlement';
 import { comparePassword, hashPassword } from '../utils/crypto';
 import { success, error } from '../utils/response';
 import { AuthRequest } from '../middleware/auth';
@@ -16,6 +17,15 @@ export async function getProfile(req: AuthRequest, res: Response): Promise<void>
 
     const { password_hash: _unused, ...userWithoutPassword } = user;
     res.json(success(userWithoutPassword));
+  } catch (err: any) {
+    res.status(500).json(error(500, err.message));
+  }
+}
+
+export async function getEntitlements(req: AuthRequest, res: Response): Promise<void> {
+  try {
+    const summary = await getEntitlementSummary(req.user!.userId);
+    res.json(success(summary));
   } catch (err: any) {
     res.status(500).json(error(500, err.message));
   }

@@ -14,7 +14,7 @@ import storyFragmentRoutes from './routes/storyFragment';
 import supplementRoutes from './routes/supplement';
 import shareRoutes from './routes/share';
 import userRoutes from './routes/user';
-import conversationRoutes from './routes/conversation';
+import orderRoutes from './routes/order';
 
 import { queryOne } from './utils/db';
 
@@ -52,7 +52,7 @@ app.use('/api', storyFragmentRoutes);
 app.use('/api', supplementRoutes);
 app.use('/api', shareRoutes);
 app.use('/api', userRoutes);
-app.use('/api/conversations', conversationRoutes);
+app.use('/api', orderRoutes);
 
 app.use(errorLogger);
 app.use(errorHandler);
