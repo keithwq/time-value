@@ -3,44 +3,28 @@ import { generateText, polishText } from '../src/services/ai';
 describe('Story Service', () => {
   describe('AI Service', () => {
     describe('generateText', () => {
-      it('should generate story content from answers', async () => {
+      it('fails clearly when AI service is unavailable', async () => {
         const answers = {
           q1: '张三',
           q2: '50',
           q3: '木雕',
         };
-        const content = await generateText(JSON.stringify(answers));
 
-        expect(content).toContain('张三');
-        expect(content).toContain('50');
-        expect(content).toContain('木雕');
+        await expect(generateText(JSON.stringify(answers))).rejects.toThrow();
       });
 
-      it('should use default values when answers incomplete', async () => {
-        const answers = {};
-        const content = await generateText(JSON.stringify(answers));
-
-        expect(content).toContain('传承人');
-        expect(content.length).toBeGreaterThan(0);
+      it('also fails clearly when answers are incomplete', async () => {
+        await expect(generateText(JSON.stringify({}))).rejects.toThrow();
       });
     });
 
     describe('polishText', () => {
-      it('should polish text with specified style', async () => {
-        const text = '这是一个测试故事。';
-        const style = '文学风格';
-        const polished = await polishText(text, style);
-
-        expect(polished).toContain(text);
-        expect(polished).toContain('文学风格');
+      it('fails clearly when polish AI is unavailable', async () => {
+        await expect(polishText('这是一个测试故事。', '文学风格')).rejects.toThrow();
       });
 
-      it('should handle unknown style', async () => {
-        const text = '这是一个测试故事。';
-        const style = '未知风格';
-        const polished = await polishText(text, style);
-
-        expect(polished).toContain(text);
+      it('fails clearly for unknown style too', async () => {
+        await expect(polishText('这是一个测试故事。', '未知风格')).rejects.toThrow();
       });
     });
   });

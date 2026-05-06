@@ -331,10 +331,10 @@ onMounted(() => {
   }
 
   // ✨ 新增：设置当前答案ID
-  questionnaireStore.currentAnswerId = parseInt(answerId);
+  questionnaireStore.currentAnswerId = parseInt(answerId, 10);
 
   startProgressSimulation();
-  generateStory(parseInt(answerId));
+  generateStory(parseInt(answerId, 10));
 
   // Set timeout for generation
   timeoutTimer = setTimeout(() => {
@@ -431,7 +431,7 @@ function handleBack() {
 function handleModalConfirm() {
   showModal.value = false;
   if (progress.value < 100) {
-    router.push('/home');
+    router.push('/interviewer-select');
   }
 }
 </script>

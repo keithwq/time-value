@@ -150,11 +150,11 @@ import TextInput from '@/components/form/TextInput.vue';
 import RadioGroup from '@/components/form/RadioGroup.vue';
 import { useUserStore } from '@/stores/user';
 import { useAuthStore } from '@/stores/auth';
-import { validatePhone, validateEmail } from '@/utils/validator';
+import { validatePhone as validatePhoneValue, validateEmail as validateEmailValue } from '@/utils/validator';
 import { formatDate } from '@/utils/format';
 
 interface UserProfile {
-  id: string;
+  id: number;
   name?: string;
   phone?: string;
   email?: string;
@@ -239,16 +239,16 @@ function validateName() {
 function validatePhone() {
   errors.value.phone = '';
   if (formData.value.phone) {
-    const error = validatePhone(formData.value.phone);
-    if (error) errors.value.phone = error;
+    errors.value.phone = validatePhoneValue(formData.value.phone);
   }
 }
 
 function validateEmail() {
   errors.value.email = '';
   if (formData.value.email) {
-    const error = validateEmail(formData.value.email);
-    if (error) errors.value.email = error;
+    if (!validateEmailValue(formData.value.email)) {
+      errors.value.email = '閭鏍煎紡涓嶆纭�';
+    }
   }
 }
 

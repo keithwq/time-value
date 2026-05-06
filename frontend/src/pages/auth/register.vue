@@ -127,7 +127,7 @@ const isFormValid = computed(() => {
 
 onMounted(() => {
   if (authStore.isAuthenticated) {
-    router.push('/home');
+    router.push('/interviewer-select');
   }
 });
 

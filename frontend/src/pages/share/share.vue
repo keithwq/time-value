@@ -225,7 +225,7 @@ function handleBack() {
 function handleModalConfirm() {
   showModal.value = false;
   if (!currentStory.value) {
-    router.push('/home');
+    router.push('/interviewer-select');
   }
 }
 </script>

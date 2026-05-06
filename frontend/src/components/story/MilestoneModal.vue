@@ -1,5 +1,5 @@
 <template>
-  <div v-if="visible" class="milestone-overlay">
+  <div v-if="visible && milestone" class="milestone-overlay">
     <div class="milestone-content">
       <div class="milestone-icon">{{ milestone.icon }}</div>
 
@@ -35,7 +35,7 @@ interface Milestone {
 
 interface Props {
   visible: boolean;
-  milestone: Milestone;
+  milestone: Milestone | null;
   completedCount: number;
   totalCount: number;
   fragmentCount: number;

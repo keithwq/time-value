@@ -120,7 +120,7 @@ import { useAuthStore } from '@/stores/auth';
 import { formatTime } from '@/utils/format';
 
 interface Story {
-  id: string;
+  id: number;
   title: string;
   content: string;
   tags?: string[];
@@ -172,7 +172,7 @@ onMounted(async () => {
 
   isLoading.value = true;
   try {
-    await storyStore.fetchStory(storyId);
+    await storyStore.fetchStory(parseInt(storyId, 10));
     if (currentStory.value) {
       formData.value.title = currentStory.value.title;
       formData.value.content = currentStory.value.content;
@@ -267,6 +267,10 @@ async function handleSave() {
 
 function handleBack() {
   router.back();
+}
+
+function handleModalConfirm() {
+  showModal.value = false;
 }
 </script>
 
